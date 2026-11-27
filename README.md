@@ -14,4 +14,4 @@ Personal academic homepage, built with plain HTML and CSS.
 
 GitHub Pages publishes the `main` branch from the repository root. Website changes go live after the Pages workflow succeeds.
 
-The SOP map contains the v26 statement, bilingual structural analysis, and editorial notes. Local research materials and browser data are excluded from this repository.
+The SOP map contains the v34 statement, bilingual structural analysis, and editorial notes. Local research materials and browser data are excluded from this repository.
