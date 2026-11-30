@@ -65,3 +65,17 @@ and author selection, Tide/Stream counts, absence of source navigation, complete
 self-authored fixture rendering, and suppression of partial fixture bodies and
 discussions. Both temporary fixtures and their backup file were removed before
 building the release; no test content is included in the publication.
+
+The deployed reader and feed were verified after Pages completed successfully.
+The raw public feed matched SHA-256
+`c214598b0be03fb183fdcf118c27cc7b8cf5c4871e59e5c722277a8558577c38`.
+The live mode switch showed 17 Bilibili records in Tide and 20 in Stream,
+with 35 and 41 records respectively across both platforms.
+
+Actual embedded playback advanced from 0.25 to 12.50 seconds with readyState 4,
+then was paused. The provider rendered its danmaku checkbox checked despite
+`danmaku=0`. A separate test with the documented `danmaku=false` also rendered
+the checkbox checked. Preserve the supported off-request parameter, but do not
+report the actual danmaku default as off until verified. Do not inject into the
+cross-origin provider or treat a browser preference change as an application fix.
+No media file was downloaded during verification.

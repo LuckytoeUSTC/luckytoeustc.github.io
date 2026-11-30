@@ -28,7 +28,9 @@ continues to retain truthful coverage and completeness records.
 
 Supplied or permitted original text, images, references, questions, and relevant
 uploader discussion threads use the reading pane. Official Bilibili players load
-on demand with autoplay and danmaku off. There is no video download branch.
+on demand with autoplay and danmaku requested off. The provider's actual danmaku
+control must be checked separately; the current live test did not honor the
+requested setting. There is no video download branch.
 
 ## Everyday use
 

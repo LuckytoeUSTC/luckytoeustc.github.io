@@ -13,8 +13,9 @@ remote state before every run. Never infer completion from chat memory.
 - Keep all code, code comments, JSON, and generated HTML ASCII-only. Encode Chinese
   display strings with Unicode escapes or HTML entities.
 - Use official Bilibili player embeds only. Do not download, transcode, or upload
-  video files. Set `danmaku=0` and `autoplay=0` by default. A player load event is
-  not proof of successful playback.
+  video files. Request `danmaku=0` and `autoplay=0` by default. Verify the actual
+  provider control before reporting danmaku as off; the external player can
+  disregard the parameter. A load event is not proof of successful playback.
 - Use the authenticated browser through its supported plugin or CUA APIs for source
   discovery. Do not export cookies, inspect browser profiles, solve unapproved
   challenges, or create a background login workaround.
