@@ -432,6 +432,38 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "authors": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "bilibili",
+              "zhihu"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "platform",
+          "url"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "items": {
       "items": {
         "$ref": "#/$defs/item"
@@ -452,6 +484,83 @@
         "type": "object"
       },
       "type": "array"
+    },
+    "tide": {
+      "additionalProperties": false,
+      "properties": {
+        "collection_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coverage_complete": {
+          "type": "boolean"
+        },
+        "finished_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "missing_source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "run_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "blocked",
+            "failed",
+            "not_collected"
+          ]
+        }
+      },
+      "required": [
+        "collection_id",
+        "started_at",
+        "finished_at",
+        "item_ids",
+        "run_ids",
+        "source_ids",
+        "missing_source_ids",
+        "status",
+        "coverage_complete"
+      ],
+      "type": "object"
     },
     "updated_at": {
       "format": "date-time",

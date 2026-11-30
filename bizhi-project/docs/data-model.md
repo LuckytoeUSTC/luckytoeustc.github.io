@@ -12,11 +12,66 @@ or transcode anything. Every supported video is an original Bilibili player embe
   retry history. The repository is the durable copy; temporary browser captures
   are not part of this data model.
 - `dist/data/feed.json`: a validated public projection. It contains
-  `schema_version`, `updated_at`, `items`, `runs`, and `sources`.
+  `schema_version`, `updated_at`, `items`, `runs`, `sources`, `tide`, and `authors`.
 - `schemas/*.schema.json`: editor and integration descriptions. The stdlib
   validator in `bizhiproof/model.py` additionally checks relationships, IDs,
   reuse permissions, URLs, HTML, component readiness, and content hashes.
 - `web/`: independently maintained static frontend, copied by `build`.
+
+## Tide and Stream
+
+Stream is the full `feed.items` archive. Tide is exactly the stable IDs in
+`feed.tide.item_ids`: items first discovered in the latest discovery collection.
+It is independent of read/unread state, delivery receipts, publication time,
+`change_kind`, and mutable per-run counts. Editing an older item or filling its
+missing material does not make it new to Tide.
+
+One collection can contain several source runs. Browser observation batches share
+one `observed_at`; `prepare_intake.py` derives a common UTC collection ID and writes
+it to all four source runs. Its optional input fields are `collection_id` and
+`purpose`. Purpose is one of:
+
+- `discovery`: a manual check for new items. This advances the Tide collection even
+  if no new IDs were found. A zero-new collection exports an empty Tide and never
+  falls back to an older nonempty collection.
+- `supplement`: fill existing metadata, original material, or discussions. This
+  does not advance Tide. If an explicit supplement imports a previously unknown
+  item, it is retained in Stream; use a discovery collection to present intentional
+  new-item collection as Tide.
+- `bootstrap`: migrate historical material. This does not create a Tide.
+
+Future ingests retain `collection_id`, `purpose`, and `discovered_item_ids` on each
+run. The discovered ID set is a union across retries of the same run, not its most
+recent `counts.new`. Replay cannot change the run's collection or purpose. Start
+time remains the earliest observed start of that run, so retrying an older
+collection later does not displace a genuinely newer collection.
+
+For preexisting state without these fields, export groups discovery runs by their
+timezone-normalized start timestamp. It recovers new IDs from each item's
+`first_seen_at` matching the run's observed finish and source scope. Legacy sample
+runs are bootstrap. This compatibility path is read-only: it does not rewrite the
+ledger or discard delivery history. Exact first-seen/run timestamps are required;
+unprovable historical membership is not guessed from a count or title.
+
+The exported Tide includes `collection_id`, `started_at`, `finished_at`, `run_ids`,
+`source_ids`, `missing_source_ids`, `status`, and `coverage_complete` in addition to
+its item IDs. A failed new discovery is an empty failed Tide, not evidence that no
+updates exist. Partial discovery retains its successfully discovered items and
+declares incomplete coverage. Complete coverage requires all enabled configured
+sources and complete declared boundaries. An unfinished multi-source collection
+must not be described as a complete check.
+
+Layout changes, rebuilding, launching the reader, and recording a publication
+receipt do not create or clear a collection. `feed.updated_at` may change after a
+receipt; it is not the Tide boundary. New exports always include Tide, while the
+validator accepts older feed files without it for existing receipt compatibility.
+
+`feed.authors` is a stable full-archive directory of `{id, name, platform, url}`.
+It includes known authors with zero current Tide items. Names come from stored
+source observations (or explicit `source.author` metadata), never translated or
+guessed from a source label. No additional account discovery is performed to
+construct this directory. Reader counts can use Tide or Stream without erasing
+the other known authors from the directory.
 
 The current sources are the Bilibili following timeline at exactly
 `https://t.bilibili.com/?tab=all`, GalAster answers, and he-luo-wu answers and

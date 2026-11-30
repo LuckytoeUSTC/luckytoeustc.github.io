@@ -10,26 +10,42 @@ The public reader is deployed under `https://luckytoeustc.github.io/bizhi/`.
 Project source lives in `bizhi-project/` in the same repository. The existing
 personal homepage has its own files outside these directories.
 
-## What it does
+## Reader
 
-- Search and filter one timeline by platform, creator, content type, and availability.
-- Display supplied original text, question titles, references, images, and
-  uploader-involved discussion threads with source attribution.
-- Embed the official Bilibili player on demand. There is no video download branch.
-- Track discovery, component completeness, content versions, source coverage, and
-  successful publication separately.
-- Retry missing parts while deduplicating stable source identifiers.
-- Preserve repository-backed history across devices and ChatGPT conversations.
+A dark three-pane layout contains a fully expanded platform/author directory,
+one chronological timeline, and the selected content. Interface controls are
+English; author names and original material retain their source language.
+Only the `B` and `Z` letter tiles are retained as navigation icons.
+
+The footer spans the first two panes. Its switch defaults to `Tide`, the latest
+collection batch's newly discovered items. Switching to `Stream` displays the
+entire archive. Counts follow the selected mode. A `Feed` button reloads the
+published data, and the timestamp is displayed in Beijing time.
+
+The reader has no search, guides, badges, provenance toolbar, or open-original
+links. An unavailable body region displays only `Unaccessible`. The backend
+continues to retain truthful coverage and completeness records.
+
+Supplied or permitted original text, images, references, questions, and relevant
+uploader discussion threads use the reading pane. Official Bilibili players load
+on demand with autoplay and danmaku off. There is no video download branch.
 
 ## Everyday use
 
-Ask the installed `bizhi-follow` skill to follow up, inspect status, supplement a
-specific item, or publish prepared updates. The skill reads this project's current
-configuration and ledger instead of regenerating an application each time.
+Ask the installed `bizhi-follow` skill to use `feed`, `status`, `seek`, or `launch`.
+Chinese requests remain supported in conversation. The skill reads this project's
+current configuration and ledger instead of regenerating the application.
+
+| Module | Purpose |
+| --- | --- |
+| `feed` | Check configured sources and publish permitted updates. |
+| `status` | Inspect saved coverage, gaps, and publication evidence. |
+| `seek` | Revisit a selected entry or pending material. |
+| `launch` | Build, verify, publish, and acknowledge prepared data. |
 
 Skill: <https://chatgpt.com/skills?skill_id=6b0d834e0f448191a49d22216876c410>.
 
-The website's refresh control reloads published data. Source collection runs in an
+The website's `Feed` control reloads published data. Source collection runs in an
 explicit ChatGPT task with access to the source websites. The static page cannot
 borrow login sessions from another browser tab. There is no unattended monitor or
 scheduled job configured by this project.
@@ -56,12 +72,14 @@ The normalization helper accepts these observations without rewriting the engine
 
 `metadata`, `body`, `images`, `comments`, and `video` have independent states.
 An indexed title is not a saved article. An iframe URL is not a video backup.
-Missing content remains visible and retryable; it is never filled with a generated
-summary. A source window is complete only if its actual boundary was observed.
+Missing content remains retryable; the minimal UI displays `Unaccessible` while
+the ledger retains detailed reasons. A source window is complete only if its
+actual boundary was observed. Tide is independent of reading or delivery status;
+edits and supplements do not create new entries.
 
 The public reader accepts user-provided or authorized original bodies. Its first
-dataset includes metadata discovered from the configured sources and explicitly
-marks unavailable originals. Do not infer a license from public website access.
+dataset includes metadata discovered from the configured sources. Do not infer
+permission for batch republication from public access or a personal-reading goal.
 See `docs/data-model.md` for the intake format and merge behavior.
 
 ## Publication

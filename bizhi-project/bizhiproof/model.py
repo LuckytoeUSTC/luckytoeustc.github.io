@@ -10,6 +10,7 @@ import json
 import re
 from urllib.parse import urlencode, urlsplit
 
+from .collections import author_directory, discovered_ids_for_run, run_collection_id, run_purpose, tide_view, validate_collection_run, validate_tide
 from .safety import ValidationError, reject_secrets, safe_url, sanitize_html
 
 
@@ -468,6 +469,8 @@ def ingest_document(state, document, now=None):
     run_id = str(run_input.get("id") or "ingest-" + stable_hash(document)[:16])
     previous_run = next((entry for entry in result["runs"] if entry["id"] == run_id), None)
     observed_at = timestamp(run_input.get("finished_at") or (previous_run or {}).get("finished_at") or now, nullable=False)
+    previous_discoveries = discovered_ids_for_run(state, previous_run) if previous_run else []
+    new_discoveries = []
     counts = {"new": 0, "edited": 0, "supplement": 0, "unchanged": 0}
     for raw in document["items"]:
         identity, _, _, _, _, aliases = canonical_identity(raw)
@@ -480,6 +483,8 @@ def ingest_document(state, document, now=None):
         if matches and matches[0] != item["id"]:
             del result["items"][matches[0]]
         result["items"][item["id"]] = item
+        if existing is None:
+            new_discoveries.append(item["id"])
         counts[change] += 1
     status = run_input.get("status", "partial")
     if status not in {"complete", "partial", "blocked", "failed"}:
@@ -499,6 +504,14 @@ def ingest_document(state, document, now=None):
         "finished_at": observed_at, "status": status, "coverage": coverage,
         "counts": counts, "input_digest": stable_hash(document),
     }
+    if previous_run:
+        run["started_at"] = min((run["started_at"], previous_run["started_at"]), key=time_value)
+    purpose = run_input.get("purpose", run_purpose(previous_run or run))
+    collection_id = run_input.get("collection_id", run_collection_id(previous_run or run))
+    if previous_run and (purpose != run_purpose(previous_run) or collection_id != run_collection_id(previous_run)):
+        raise ValidationError("A replay cannot change its run purpose or collection ID; use a new run ID")
+    run.update({"purpose": purpose, "collection_id": collection_id, "discovered_item_ids": sorted(set(previous_discoveries + new_discoveries))})
+    validate_collection_run(run)
     if previous_run and previous_run.get("input_digest") == run["input_digest"]:
         run = previous_run
     elif previous_run and previous_run["status"] == "complete" and status != "complete":
@@ -520,6 +533,7 @@ def validate_state(state):
             raise ValidationError("State map key disagrees with item ID")
         validate_item(item)
     for run in state["runs"]:
+        validate_collection_run(run)
         if run.get("status") == "complete" and not run.get("coverage", {}).get("reached_boundary"):
             raise ValidationError("Run falsely claims complete coverage")
 
@@ -533,7 +547,7 @@ def public_feed(state, sources):
         items.append(exported)
     items.sort(key=lambda item: time_value(item["published_at"] or item["first_seen_at"]), reverse=True)
     runs = [{key: deepcopy(value) for key, value in run.items() if key != "input_digest"} for run in state["runs"]]
-    return {"schema_version": SCHEMA_VERSION, "updated_at": state["updated_at"], "items": items, "runs": runs, "sources": deepcopy(sources)}
+    return {"schema_version": SCHEMA_VERSION, "updated_at": state["updated_at"], "items": items, "runs": runs, "sources": deepcopy(sources), "tide": tide_view(state, sources), "authors": author_directory(state, sources)}
 
 
 def validate_feed(feed):
@@ -549,4 +563,19 @@ def validate_feed(feed):
             raise ValidationError("Duplicate ID in public feed")
         seen.add(item["id"])
         validate_item(item, public=True)
+    if "tide" in feed:
+        validate_tide(feed["tide"], feed["items"])
+    if "authors" in feed:
+        if not isinstance(feed["authors"], list):
+            raise ValidationError("Public author directory must be an array")
+        author_ids = set()
+        for author in feed["authors"]:
+            platform = author.get("platform")
+            if platform not in {"bilibili", "zhihu"}:
+                raise ValidationError("Invalid author platform")
+            clean = clean_author(author, platform)
+            identity = (platform, clean["id"])
+            if not clean["id"] or not clean["name"] or identity in author_ids:
+                raise ValidationError("Author directory IDs must be nonempty and unique per platform")
+            author_ids.add(identity)
 

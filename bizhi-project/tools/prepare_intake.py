@@ -42,6 +42,8 @@ def dynamic_id(url):
 
 def convert(document, days=10):
     observed = iso_time(document["observed_at"])
+    collection_id = document.get("collection_id") or "collection-" + observed.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    purpose = document.get("purpose", "discovery")
     cutoff = observed - timedelta(days=days)
     lookup = document.get("authors", {})
     batches = []
@@ -137,11 +139,13 @@ def convert(document, days=10):
         if source_missing:
             boundary = False
             notes += f" {len(source_missing)} card(s) need a permalink."
-        run_id = "metadata-" + re.sub(r"[^0-9]", "", observed.isoformat())[:14] + "-" + key
+        run_prefix = "metadata" if purpose == "discovery" else purpose
+        run_id = run_prefix + "-" + re.sub(r"[^0-9]", "", observed.isoformat())[:14] + "-" + key
         batches.append((key, {
             "schema_version": 1,
             "run": {
                 "id": run_id, "source_id": source_id,
+                "collection_id": collection_id, "purpose": purpose,
                 "started_at": observed.isoformat(timespec="seconds"),
                 "finished_at": observed.isoformat(timespec="seconds"),
                 "status": "complete" if boundary else "partial",

@@ -13,7 +13,8 @@ remote state before every run. Never infer completion from chat memory.
 - Keep all code, code comments, JSON, and generated HTML ASCII-only. Encode Chinese
   display strings with Unicode escapes or HTML entities.
 - Use official Bilibili player embeds only. Do not download, transcode, or upload
-  video files. A player load event is not proof of successful playback.
+  video files. Set `danmaku=0` and `autoplay=0` by default. A player load event is
+  not proof of successful playback.
 - Use the authenticated browser through its supported plugin or CUA APIs for source
   discovery. Do not export cookies, inspect browser profiles, solve unapproved
   challenges, or create a background login workaround.
@@ -33,6 +34,38 @@ remote state before every run. Never infer completion from chat memory.
   parent context. Match uploader identity by UID, not display name. Do not label
   partially expanded comments complete.
 - Do not create scheduled tasks unless the owner asks for a schedule.
+
+## Reader contract
+
+- Use a dark, minimal interface with English controls. Preserve source author
+  names, titles, and bodies in their original language.
+- Keep the two-level source directory fully expanded: `BiliBili` and `Zhihu`,
+  each with its letter tile and indented author names with parenthesized counts.
+- Selecting a platform combines its authors; selecting an author narrows the
+  adjacent `Timeline`. Mix content types in chronological order.
+- Place the mode switch, update time, and text-only `Feed` button in one footer
+  spanning the directory and timeline. Display dates in `Asia/Shanghai`.
+- The switch defaults off: `Tide` shows newly discovered IDs in the latest
+  collection batch. Switch on: `Stream` shows all records. These are not unread
+  flags; opening entries, rebuilding, or publishing does not clear Tide.
+- Do not display branding, slogans, guides, search, source-navigation links,
+  provenance panels, type/status badges, colored dots, or supplement instructions.
+  Keep necessary internal completeness and coverage evidence in the ledger.
+- Display only `Unaccessible` centered in an unavailable body region. Do not
+  mark a missing or partial body complete to make the interface look finished.
+- Preserve actual references inside permitted original content, but omit the
+  app's separate open-source/profile/question navigation links.
+- Do not translate, mask, or inject controls into the cross-origin official
+  player. Its own native interface remains controlled by Bilibili.
+
+## Conversation modules
+
+The installed skill exposes `feed`, `status`, `seek`, and `launch`. Chinese
+conversation requests map naturally to those English module names. `feed` checks
+sources and updates the established reader; `status` is read-only; `seek` revisits
+selected missing material; `launch` builds, verifies, and publishes prepared data.
+The website's `Feed` button reloads saved publication data; it does not execute
+ChatGPT or collect from logged-in source sites.
 
 ## Repeatable modules
 

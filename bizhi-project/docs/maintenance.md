@@ -39,3 +39,29 @@ recoverable trash:
 
 Do not regenerate those packages. The current workflow uses original-source
 player embeds and repository-backed records; it has no video-download branch.
+
+## 2026-11-30: minimal dark reader
+
+Replaced the reader with a dark directory, timeline, and content layout. Removed
+the previous search, help dialog, branding, slogans, filters, badges, provenance
+toolbar, open-source navigation, and local read-state implementation. Interface
+controls are English and source names/content retain their original language.
+The common left footer contains the Tide/Stream switch, Beijing collection time,
+and Feed. Missing or partial bodies display only Unaccessible.
+
+Added persistent collection membership independently of item versions or reading
+state. The current archive is 41 items; the current collection contains 35 new
+items (17 Bilibili and 18 Zhihu), excluding the six earlier samples. No state
+migration was needed. Supplement runs, builds, and publication receipts do not
+advance Tide. Empty and failed new collection attempts remain distinguishable
+in the underlying records.
+
+The installed workflow now exposes feed, status, seek, and launch. Its old helper
+mode names were removed, and its four modes passed isolated checks without
+changing the canonical state or configuration.
+
+Twenty-five state/normalization tests passed. Browser checks verified platform
+and author selection, Tide/Stream counts, absence of source navigation, complete
+self-authored fixture rendering, and suppression of partial fixture bodies and
+discussions. Both temporary fixtures and their backup file were removed before
+building the release; no test content is included in the publication.

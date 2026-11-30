@@ -771,6 +771,44 @@
       "type": "array"
     },
     "run": {
+      "properties": {
+        "collection_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$",
+          "type": "string"
+        },
+        "coverage": {
+          "type": "object"
+        },
+        "finished_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "purpose": {
+          "enum": [
+            "discovery",
+            "supplement",
+            "bootstrap"
+          ]
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "blocked",
+            "failed"
+          ]
+        }
+      },
       "type": "object"
     },
     "schema_version": {

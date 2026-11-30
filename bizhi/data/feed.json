@@ -1,4 +1,48 @@
 {
+  "authors": [
+    {
+      "id": "180947374",
+      "name": "PiKaChu345",
+      "platform": "bilibili",
+      "url": "https://space.bilibili.com/180947374"
+    },
+    {
+      "id": "2061331764",
+      "name": "\u94b0\u5b50\u4e00",
+      "platform": "bilibili",
+      "url": "https://space.bilibili.com/2061331764"
+    },
+    {
+      "id": "27336544",
+      "name": "\u5317\u6781\u751c\u867e-\u5251\u5fc3\u72b9\u5728-",
+      "platform": "bilibili",
+      "url": "https://space.bilibili.com/27336544"
+    },
+    {
+      "id": "44549995",
+      "name": "\u8fdb\u51fb\u7684\u7279\u6559\u56e2",
+      "platform": "bilibili",
+      "url": "https://space.bilibili.com/44549995"
+    },
+    {
+      "id": "617908",
+      "name": "\u7b51\u6865\u8005Hagi",
+      "platform": "bilibili",
+      "url": "https://space.bilibili.com/617908"
+    },
+    {
+      "id": "GalAster",
+      "name": "\u9171\u7d2b\u541b",
+      "platform": "zhihu",
+      "url": "https://www.zhihu.com/people/GalAster"
+    },
+    {
+      "id": "he-luo-wu",
+      "name": "\u5c41\u5c41\u602a\u4ed6\u7238\u7238\u4e3b\u4eba",
+      "platform": "zhihu",
+      "url": "https://www.zhihu.com/people/he-luo-wu"
+    }
+  ],
   "items": [
     {
       "author": {
@@ -2175,5 +2219,62 @@
       "url": "https://www.zhihu.com/people/he-luo-wu/posts"
     }
   ],
-  "updated_at": "2026-11-30T14:16:44+00:00"
+  "tide": {
+    "collection_id": "collection-20261130T140210Z",
+    "coverage_complete": false,
+    "finished_at": "2026-11-30T14:02:10+00:00",
+    "item_ids": [
+      "bilibili:dynamic:1276152938199253009",
+      "bilibili:dynamic:1276464538081820712",
+      "bilibili:dynamic:1276470379270897700",
+      "bilibili:video:BV1Bg1DzqET4",
+      "bilibili:video:BV1MA1mz1ETg",
+      "bilibili:video:BV1Qr1Sz4E2H",
+      "bilibili:video:BV1Qr1Sz4EuM",
+      "bilibili:video:BV1dV1DzvE4T",
+      "bilibili:video:BV1jZ1Xz5Evk",
+      "bilibili:video:BV1mR1QzxE2X",
+      "bilibili:video:BV1qG1DzKEcN",
+      "bilibili:video:BV1qd1XzyEv9",
+      "bilibili:video:BV1qg1DzqEec",
+      "bilibili:video:BV1r819zHEAy",
+      "bilibili:video:BV1vL1DzPEVP",
+      "bilibili:video:BV1vL1DzPEgX",
+      "bilibili:video:BV1vV1DzvEdQ",
+      "zhihu:answer:2107307434998026948",
+      "zhihu:answer:2107529075728439096",
+      "zhihu:answer:2107804782736024878",
+      "zhihu:answer:2107966615304279055",
+      "zhihu:answer:2107983141461813059",
+      "zhihu:answer:2108244226475550132",
+      "zhihu:answer:2108582574977308354",
+      "zhihu:answer:2108600835060060548",
+      "zhihu:answer:2109010443650057731",
+      "zhihu:answer:2109075628247077879",
+      "zhihu:answer:2109102471180306011",
+      "zhihu:answer:2109289241863775663",
+      "zhihu:answer:2109375982423519682",
+      "zhihu:answer:2110059642424501573",
+      "zhihu:answer:2110080169432048037",
+      "zhihu:answer:2110346799726778053",
+      "zhihu:article:2107222317814248500",
+      "zhihu:article:2109666252931217049"
+    ],
+    "missing_source_ids": [],
+    "run_ids": [
+      "metadata-20261130140210-bilibili",
+      "metadata-20261130140210-galaster",
+      "metadata-20261130140210-heluowu_answers",
+      "metadata-20261130140210-heluowu_posts"
+    ],
+    "source_ids": [
+      "bilibili:following",
+      "zhihu:GalAster:answers",
+      "zhihu:he-luo-wu:answers",
+      "zhihu:he-luo-wu:posts"
+    ],
+    "started_at": "2026-11-30T14:02:10+00:00",
+    "status": "partial"
+  },
+  "updated_at": "2026-11-30T14:20:48+00:00"
 }
