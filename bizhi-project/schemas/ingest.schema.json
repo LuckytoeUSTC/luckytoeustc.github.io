@@ -1,0 +1,786 @@
+{
+  "$defs": {
+    "author": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "url"
+      ],
+      "type": "object"
+    },
+    "comment_author": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "is_up": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "is_up"
+      ],
+      "type": "object"
+    },
+    "item": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "$ref": "#/$defs/author"
+        },
+        "body": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "html"
+            },
+            "html": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "format",
+            "html",
+            "text"
+          ],
+          "type": "object"
+        },
+        "change_kind": {
+          "enum": [
+            "new",
+            "edited",
+            "supplement",
+            "unchanged"
+          ]
+        },
+        "comments": {
+          "additionalProperties": false,
+          "properties": {
+            "coverage": {
+              "enum": [
+                "not_checked",
+                "partial",
+                "complete"
+              ]
+            },
+            "threads": {
+              "items": {
+                "$ref": "#/$defs/thread"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "threads",
+            "coverage"
+          ],
+          "type": "object"
+        },
+        "content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "edited_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "first_seen_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "images": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "alt": {
+                "type": "string"
+              },
+              "source_url": {
+                "format": "uri",
+                "pattern": "^https://",
+                "type": "string"
+              },
+              "url": {
+                "format": "uri",
+                "pattern": "^https://",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "alt",
+              "source_url"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "answer",
+            "article",
+            "video",
+            "text_post",
+            "image_post",
+            "repost",
+            "live",
+            "audio",
+            "poll",
+            "unknown"
+          ]
+        },
+        "last_checked_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "platform": {
+          "enum": [
+            "bilibili",
+            "zhihu"
+          ]
+        },
+        "published_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "question": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "format": "uri",
+              "pattern": "^https://",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "url"
+          ],
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "references": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "url": {
+                "format": "uri",
+                "pattern": "^https://",
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "url"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "related_item_id": {
+          "type": "string"
+        },
+        "reuse": {
+          "additionalProperties": false,
+          "properties": {
+            "basis": {
+              "enum": [
+                "metadata_only",
+                "user_provided",
+                "licensed",
+                "public_domain",
+                "permission"
+              ]
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "basis",
+            "source"
+          ],
+          "type": "object"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "stale_components": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "additionalProperties": false,
+          "properties": {
+            "body": {
+              "enum": [
+                "ready",
+                "missing",
+                "partial",
+                "blocked",
+                "not_applicable"
+              ],
+              "type": "string"
+            },
+            "comments": {
+              "enum": [
+                "ready",
+                "missing",
+                "partial",
+                "blocked",
+                "not_applicable"
+              ],
+              "type": "string"
+            },
+            "images": {
+              "enum": [
+                "ready",
+                "missing",
+                "partial",
+                "blocked",
+                "not_applicable"
+              ],
+              "type": "string"
+            },
+            "metadata": {
+              "enum": [
+                "ready",
+                "missing",
+                "partial",
+                "blocked",
+                "not_applicable"
+              ],
+              "type": "string"
+            },
+            "video": {
+              "enum": [
+                "ready",
+                "missing",
+                "partial",
+                "blocked",
+                "not_applicable"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "metadata",
+            "body",
+            "images",
+            "comments",
+            "video"
+          ],
+          "type": "object"
+        },
+        "title": {
+          "type": "string"
+        },
+        "title_basis": {
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "pattern": "^https://",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "video": {
+          "additionalProperties": false,
+          "properties": {
+            "bvid": {
+              "pattern": "^BV[0-9A-Za-z]{10}$",
+              "type": "string"
+            },
+            "cid": {
+              "pattern": "^[0-9]+$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "embed_url": {
+              "pattern": "^https://player\\.bilibili\\.com/player\\.html\\?",
+              "type": "string"
+            },
+            "p": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "bvid",
+            "cid",
+            "p",
+            "embed_url"
+          ],
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "platform",
+        "kind",
+        "source_id",
+        "url",
+        "author",
+        "title",
+        "question",
+        "published_at",
+        "edited_at",
+        "first_seen_at",
+        "last_checked_at",
+        "version",
+        "content_hash",
+        "status",
+        "body",
+        "images",
+        "references",
+        "video",
+        "comments",
+        "reuse",
+        "change_kind"
+      ],
+      "type": "object"
+    },
+    "thread": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "$ref": "#/$defs/comment_author"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "replies": {
+          "items": {
+            "$ref": "#/$defs/thread"
+          },
+          "type": "array"
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "author",
+        "text",
+        "created_at",
+        "replies"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "items": {
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "attempts": {
+            "type": "object"
+          },
+          "author": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "body": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "const": "html"
+              },
+              "html": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "change_kind": {
+            "enum": [
+              "new",
+              "edited",
+              "supplement",
+              "unchanged"
+            ]
+          },
+          "comments": {
+            "additionalProperties": false,
+            "properties": {
+              "coverage": {
+                "enum": [
+                  "not_checked",
+                  "partial",
+                  "complete"
+                ]
+              },
+              "threads": {
+                "items": {
+                  "$ref": "#/$defs/thread"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "threads",
+              "coverage"
+            ],
+            "type": "object"
+          },
+          "content_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "edited_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "images": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "alt": {
+                  "type": "string"
+                },
+                "source_url": {
+                  "format": "uri",
+                  "pattern": "^https://",
+                  "type": "string"
+                },
+                "url": {
+                  "format": "uri",
+                  "pattern": "^https://",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "url",
+                "alt",
+                "source_url"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "answer",
+              "article",
+              "video",
+              "text_post",
+              "image_post",
+              "repost",
+              "live",
+              "audio",
+              "poll",
+              "unknown"
+            ]
+          },
+          "last_checked_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "bilibili",
+              "zhihu"
+            ]
+          },
+          "published_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "question": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "format": "uri",
+                "pattern": "^https://",
+                "type": "string"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "references": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "url": {
+                  "format": "uri",
+                  "pattern": "^https://",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "url"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "references_mode": {
+            "enum": [
+              "merge",
+              "replace"
+            ]
+          },
+          "related_item_id": {
+            "type": "string"
+          },
+          "reuse": {
+            "additionalProperties": false,
+            "properties": {
+              "basis": {
+                "enum": [
+                  "metadata_only",
+                  "user_provided",
+                  "licensed",
+                  "public_domain",
+                  "permission"
+                ]
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "stale_components": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "enum": [
+                  "ready",
+                  "missing",
+                  "partial",
+                  "blocked",
+                  "not_applicable"
+                ],
+                "type": "string"
+              },
+              "comments": {
+                "enum": [
+                  "ready",
+                  "missing",
+                  "partial",
+                  "blocked",
+                  "not_applicable"
+                ],
+                "type": "string"
+              },
+              "images": {
+                "enum": [
+                  "ready",
+                  "missing",
+                  "partial",
+                  "blocked",
+                  "not_applicable"
+                ],
+                "type": "string"
+              },
+              "metadata": {
+                "enum": [
+                  "ready",
+                  "missing",
+                  "partial",
+                  "blocked",
+                  "not_applicable"
+                ],
+                "type": "string"
+              },
+              "video": {
+                "enum": [
+                  "ready",
+                  "missing",
+                  "partial",
+                  "blocked",
+                  "not_applicable"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          },
+          "title_basis": {
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "pattern": "^https://",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "video": {
+            "additionalProperties": false,
+            "properties": {
+              "bvid": {
+                "pattern": "^BV[0-9A-Za-z]{10}$",
+                "type": "string"
+              },
+              "cid": {
+                "pattern": "^[0-9]+$",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "embed_url": {
+                "pattern": "^https://player\\.bilibili\\.com/player\\.html\\?",
+                "type": "string"
+              },
+              "p": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "bvid"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "platform",
+          "kind",
+          "url"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "run": {
+      "type": "object"
+    },
+    "schema_version": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "items"
+  ],
+  "title": "BiZhiProof observation batch",
+  "type": "object"
+}

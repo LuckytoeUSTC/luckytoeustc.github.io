@@ -1,0 +1,260 @@
+# Incremental archive and import contract
+
+The CLI is an offline state engine. A person or an authenticated browser workflow
+collects observations, writes a JSON batch, and invokes the CLI. The CLI does not
+scrape a website, manage login sessions, schedule background jobs, download media,
+or transcode anything. Every supported video is an original Bilibili player embed.
+
+## Files and ownership
+
+- `config/sources.json`: the explicit collection scope.
+- `data/state.json`: the durable canonical record, including internal delivery and
+  retry history. The repository is the durable copy; temporary browser captures
+  are not part of this data model.
+- `dist/data/feed.json`: a validated public projection. It contains
+  `schema_version`, `updated_at`, `items`, `runs`, and `sources`.
+- `schemas/*.schema.json`: editor and integration descriptions. The stdlib
+  validator in `bizhiproof/model.py` additionally checks relationships, IDs,
+  reuse permissions, URLs, HTML, component readiness, and content hashes.
+- `web/`: independently maintained static frontend, copied by `build`.
+
+The current sources are the Bilibili following timeline at exactly
+`https://t.bilibili.com/?tab=all`, GalAster answers, and he-luo-wu answers and
+articles. Do not substitute a locale-prefixed Bilibili timeline. The full following
+timeline is the scope; a visible screen is not evidence that all followed accounts
+or all pages have been checked.
+
+Comment collection is requested only for Bilibili uploader-involved discussions.
+Source configuration records `comment_scope: uploader_threads` for Bilibili and
+`comment_scope: not_requested` for Zhihu. The browser intake normalizer supplies
+`status.comments: not_applicable` on Zhihu records, while leaving comment coverage
+`not_checked`. This expresses exclusion from scope, not a claim that no comments
+exist or that a comment scan was completed.
+
+## Commands
+
+Run from the project directory:
+
+```sh
+python -m bizhiproof init
+python -m bizhiproof status --json
+python -m bizhiproof plan --days 10 --json
+python -m bizhiproof ingest /absolute/path/to/batch.json
+python -m bizhiproof validate
+python -m bizhiproof build
+python -m bizhiproof validate --public dist/data/feed.json
+```
+
+From another working directory, either put the package on the Python import path
+or use the wrapper:
+
+```sh
+python /absolute/project/scripts/bizhi.py --root /absolute/project plan --json
+```
+
+`--root` is a global option and precedes the subcommand. `init` is nondestructive.
+The one-time sample migration is available as `init --legacy-manifest PATH`.
+No dependencies beyond Python 3.10 or later are required.
+
+Building does not assert that the user has received anything. Only after a real
+deployment has succeeded and its public result has been checked, record the receipt:
+
+```sh
+python -m bizhiproof mark-published --feed dist/data/feed.json --url https://example.org/bizhi/
+```
+
+The receipt updates canonical state and should be committed separately if the
+deployment already committed its input. Repeating the same receipt is idempotent.
+This command records the caller's verified observation; it does not check or
+perform a remote deployment itself.
+
+## Ingest envelope
+
+```json
+{
+  "schema_version": 1,
+  "run": {
+    "id": "20261130-manual-pass-01",
+    "source_id": "zhihu:GalAster:answers",
+    "started_at": "2026-11-30T20:00:00+08:00",
+    "finished_at": "2026-11-30T20:10:00+08:00",
+    "status": "partial",
+    "coverage": {
+      "window_start": "2026-11-20T20:00:00+08:00",
+      "window_end": "2026-11-30T20:00:00+08:00",
+      "reached_boundary": false,
+      "notes": "The first page was checked; pagination stopped at an access prompt."
+    }
+  },
+  "items": [
+    {
+      "platform": "zhihu",
+      "kind": "answer",
+      "source_id": "22",
+      "url": "https://www.zhihu.com/question/11/answer/22",
+      "author": {
+        "id": "GalAster",
+        "name": "Display name observed on the source",
+        "url": "https://www.zhihu.com/people/GalAster"
+      },
+      "title": "The exact question title",
+      "published_at": "2026-11-30T12:00:00+08:00",
+      "edited_at": null,
+      "reuse": {"basis": "metadata_only", "source": ""}
+    }
+  ]
+}
+```
+
+Each observation supplies `platform`, `kind`, `url`, and a stable source ID or a
+URL from which that ID can be derived. The other fields are patches: omission is
+not deletion. Use exact question titles, source author IDs, and timezone-aware
+timestamps. Unknown publication or edit times remain null. An approximate relative
+time should not be promoted to an invented exact timestamp.
+
+An explicit complete run requires both a window start and `reached_boundary: true`.
+Only complete runs advance the successful coverage boundary used by planning.
+Use `partial`, `blocked`, or `failed` as observed. Preserve failures instead of
+calling them empty sources. No pagination or account-coverage claim is inferred
+from the number of input items.
+
+The initial plan covers the preceding ten days. Subsequent plans retain a recent
+ten-day overlap and extend farther back if the last complete scan is older. This
+helps catch recent edits but does not promise detection of arbitrary old edits or
+deleted posts. Pinned posts must not terminate a chronological scan prematurely.
+For a recent repost of older material, the item's publication time is the repost
+event time; preserve the original-work link in references or `related_item_id`.
+
+## Identity and duplicate handling
+
+Canonical keys are:
+
+- `zhihu:answer:<answer_id>`
+- `zhihu:article:<article_id>`
+- `bilibili:video:<bvid>`
+- `bilibili:dynamic:<dynamic_id>` for other dynamic event types.
+
+`source_id` is the platform content ID, not the subscription ID. A run's
+`source_id` identifies the subscription being checked.
+
+A video card discovered through a dynamic ID can provide that numeric `source_id`
+and `video.bvid`. It becomes a BV-keyed item and retains the dynamic key as an
+internal alias. A `repost` retains its own dynamic identity even when it embeds
+the same BV. This avoids obtaining the same video twice without erasing separate
+repost events. Ambiguous collisions are rejected for explicit reconciliation.
+
+`kind` supports `answer`, `article`, `video`, `text_post`, `image_post`, `repost`,
+`live`, `audio`, `poll`, and `unknown`. Zhihu scope is limited to answers and articles.
+For a video item, `body` is its original description, not a generated synopsis or
+an inferred transcript. An editorial legacy label carries
+`title_basis: editorial_label` and must not be represented as a source title.
+
+## Components, retries, and changes
+
+Every item has `status.metadata`, `status.body`, `status.images`, `status.comments`,
+and `status.video`. Values are `ready`, `missing`, `partial`, `blocked`, or
+`not_applicable`. A ready component requires matching data. Ready comments require
+declared complete comment coverage. Confirmed absence of images or relevant
+comments can be represented with `not_applicable`; failure to fetch is not absence.
+
+Failure observations use an internal attempts object:
+
+```json
+{
+  "attempts": {
+    "body": {"status": "failed", "error": "Access prompt blocked the request"},
+    "comments": {"status": "blocked", "error": "Comments were not accessible"}
+  }
+}
+```
+
+Merge this with the identity fields in a normal item patch. Attempt history never
+overwrites good content. Missing metadata or a partial body cannot replace an
+already complete body. An observed later edit with no new body retains the older
+body, marks it partial, and includes `body` in `stale_components` until refreshed.
+Stale observations do not restore old titles or replace newer full content.
+
+`change_kind` is the result of the most recent observation:
+
+- `new`: a new canonical ID.
+- `edited`: an existing item has a changed title/body or a later source edit time.
+- `supplement`: missing material or a discussion thread was added.
+- `unchanged`: no substantive change was observed.
+
+Versions increment for edits and supplements. Content hashes cover title, question,
+body, images, references, and player metadata, excluding mutable engagement counts
+and observation timestamps. Comment updates are tracked as supplements rather than
+new publications. References merge by URL by default; an explicitly complete
+replacement can use `references_mode: replace`.
+
+## Original content and public reuse
+
+Every import defaults to `reuse: {"basis": "metadata_only", "source": ""}`.
+Metadata, titles, source links, references, and an official player embed may enter
+that record. Original full bodies, original image arrays, and comment text require
+an explicitly supplied reuse basis on each protected import:
+
+- `user_provided`
+- `licensed`
+- `public_domain`
+- `permission`
+
+The nonempty `reuse.source` describes the evidence or grant, and must cover every
+original component included in that item. This is provenance supplied by the
+collector, not an automated determination of copyright status. Being publicly
+viewable or retrievable in an authenticated browser is not itself a reuse grant.
+The exporter rechecks the rule even if state was edited by hand. A previous grant
+is not silently applied to a new protected import with missing provenance.
+
+Body input has `format: html`, `html`, and `text`. Plain text can be supplied alone
+and is escaped into safe paragraph markup. Formatted HTML must use the strict tag
+and attribute allowlist. Scripts, iframes, event handlers, SVG, inline styles,
+credential URLs, and private network URLs are rejected. Raw website DOM generally
+requires deliberate normalization before an authorized import. Images are supplied
+as `{url, alt, source_url}`; references as `{label, url}`.
+
+Generated summaries are not accepted as original content. The historical six-item
+migration discards summary text, records only that summaries were delivered, and
+leaves original body, images, and comments missing. Two historical downloaded
+videos become original-player entries; no local media path enters the new public
+site. Merely observing an item never creates a delivery receipt.
+
+## Video and discussion details
+
+`video` contains `bvid`, optional numeric-string `cid`, positive `p`, and a
+canonical generated `embed_url`. The URL always points to
+`https://player.bilibili.com/player.html` with autoplay disabled. `status.video`
+means player metadata is ready, not that a video file exists or playback was
+verified. The CLI has no media downloader or transcoder.
+
+`comments` contains `threads` and coverage `not_checked`, `partial`, or `complete`.
+Each thread/reply stores stable `id`, `author: {id, name, is_up}`, plain `text`,
+optional `created_at`, and recursive `replies`. The uploader flag must match the
+item's author ID; display names alone are insufficient. Every saved thread must
+include the uploader somewhere. Preserve the parent question and directly relevant
+replies, not a detached uploader sentence. Collection decides whether a thread is
+substantive; the CLI does not infer quality or invent omitted context.
+
+Partial discussion observations preserve existing replies and merge by comment ID.
+They remain partial even when an earlier snapshot was complete. Comment coverage
+is about the current inspection, not a permanent promise about future replies.
+
+## Persistence and validation
+
+State writes use a same-directory temporary file, fsync, and atomic replacement.
+An exclusive mutation lock prevents concurrent writers; a crash can leave a lock
+that an operator should remove only after verifying the recorded process is gone.
+All JSON is written with ASCII escapes, and source code/comments contain ASCII
+only. No login credentials belong in config, batches, state, or public output.
+
+`build` validates before copying public assets and atomically swaps a complete new
+output directory into place. Internal retry/delivery history is not part of the
+public projection. It does export source URLs and observed coverage because the
+user has chosen a public site. Keep unneeded account information out of metadata.
+
+Run the behavioral gate with:
+
+```sh
+python -m unittest discover -s tests -v
+```
+

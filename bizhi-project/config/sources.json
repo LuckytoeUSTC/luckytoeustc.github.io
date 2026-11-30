@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "comment_scope": "uploader_threads",
+      "enabled": true,
+      "id": "bilibili:following",
+      "initial_window_days": 10,
+      "kinds": [
+        "all"
+      ],
+      "label": "Bilibili - Following",
+      "platform": "bilibili",
+      "scope": "all_current_followed_accounts",
+      "url": "https://t.bilibili.com/?tab=all"
+    },
+    {
+      "comment_scope": "not_requested",
+      "enabled": true,
+      "id": "zhihu:GalAster:answers",
+      "initial_window_days": 10,
+      "kinds": [
+        "answer"
+      ],
+      "label": "GalAster - Answers",
+      "platform": "zhihu",
+      "scope": "author",
+      "url": "https://www.zhihu.com/people/GalAster/answers"
+    },
+    {
+      "comment_scope": "not_requested",
+      "enabled": true,
+      "id": "zhihu:he-luo-wu:answers",
+      "initial_window_days": 10,
+      "kinds": [
+        "answer"
+      ],
+      "label": "he-luo-wu - Answers",
+      "platform": "zhihu",
+      "scope": "author",
+      "url": "https://www.zhihu.com/people/he-luo-wu/answers"
+    },
+    {
+      "comment_scope": "not_requested",
+      "enabled": true,
+      "id": "zhihu:he-luo-wu:posts",
+      "initial_window_days": 10,
+      "kinds": [
+        "article"
+      ],
+      "label": "he-luo-wu - Articles",
+      "platform": "zhihu",
+      "scope": "author",
+      "url": "https://www.zhihu.com/people/he-luo-wu/posts"
+    }
+  ],
+  "timezone": "Asia/Shanghai"
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="A personal reading room for followed Bilibili and Zhihu updates.">
+  <title>BiZhiProof &#183; &#35746;&#38405;&#38405;&#35272;</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#timeline" data-i18n="skipToFeed">Skip to updates</a>
+  <header class="app-header">
+    <a class="brand" href="./" aria-label="BiZhiProof home">
+      <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7h10a5 5 0 0 1 0 10H8V7Z" stroke="currentColor" stroke-width="2.2"/><path d="M8 17h11a4 4 0 0 1 0 8H8V17Z" stroke="currentColor" stroke-width="2.2"/><path d="m23 6 3 3-3 3" stroke="#8babff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="brand-text">BiZhiProof<span data-i18n="brandSubtitle">A quieter reading room</span></span>
+    </a>
+    <div class="header-center"><span class="header-rule"></span><span data-i18n="headerMotto">Follow what matters.</span></div>
+    <div class="header-actions">
+      <div class="sync-status" id="sync-status"><span class="status-dot"></span><span data-i18n="loading">Loading</span></div>
+      <button class="icon-button" id="refresh-button" type="button" data-title-i18n="reloadData" aria-label="Reload saved updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.2 7a7 7 0 0 1 11.6-1L20 9M4 15l2.2 3A7 7 0 0 0 18 17"/></svg></button>
+      <button class="help-button" id="help-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a4 4 0 0 1 8 0c0 3-4 3-4 6"/><path d="M12 19h.01"/></svg><span data-i18n="howToFollow">How to follow</span></button>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+    <button class="filter-scrim" id="filter-scrim" type="button" aria-label="Close filters"></button>
+    <aside class="sidebar" id="filters-panel" aria-label="Feed filters">
+      <div class="sidebar-heading"><span class="eyebrow">YOUR READING ROOM</span><button class="icon-button close-filters" id="close-filters" type="button" aria-label="Close filters"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <h1 class="library-title" data-i18n="libraryTitle">Followed voices</h1>
+      <p class="library-description" data-i18n="libraryDescription">Updates, without the noise.</p>
+      <nav class="platform-nav" aria-label="Platforms">
+        <button class="platform-link active" data-platform="all" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span data-i18n="allUpdates">All updates</span><span class="nav-count" data-count="all">-</span></button>
+        <button class="platform-link" data-platform="bilibili" type="button"><span class="platform-letter bili-letter">B</span><span data-i18n="bilibili">Bilibili</span><span class="nav-count" data-count="bilibili">-</span></button>
+        <button class="platform-link" data-platform="zhihu" type="button"><span class="platform-letter zhihu-letter">Z</span><span data-i18n="zhihu">Zhihu</span><span class="nav-count" data-count="zhihu">-</span></button>
+      </nav>
+
+      <section class="filter-section">
+        <h2 class="section-caption" data-i18n="filterHeading">Refine your feed</h2>
+        <label class="field-label" for="author-filter" data-i18n="author">Author</label>
+        <select id="author-filter"><option value="all" data-i18n="allAuthors">All authors</option></select>
+        <label class="field-label" for="type-filter" data-i18n="contentType">Content type</label>
+        <select id="type-filter">
+          <option value="all" data-i18n="allTypes">All types</option>
+          <option value="video" data-i18n="video">Video</option>
+          <option value="dynamic" data-i18n="dynamic">Dynamic</option>
+          <option value="answer" data-i18n="answer">Answer</option>
+          <option value="article" data-i18n="article">Article</option>
+        </select>
+        <label class="field-label" for="availability-filter" data-i18n="availability">Availability</label>
+        <select id="availability-filter">
+          <option value="all" data-i18n="allAvailability">All records</option>
+          <option value="readable" data-i18n="bodyReadable">Body available</option>
+          <option value="incomplete" data-i18n="needsCompletion">Needs completion</option>
+          <option value="complete" data-i18n="allAcquired">All fields acquired</option>
+        </select>
+        <button class="reset-button" id="reset-filters" type="button" data-i18n="resetFilters">Reset filters</button>
+      </section>
+
+      <section class="coverage-panel" id="coverage-panel" aria-live="polite"></section>
+      <div class="sidebar-footnote"><span class="tiny-dot"></span><span data-i18n="deviceLocalNote">Read markers are local to this device.</span></div>
+    </aside>
+
+    <main class="timeline-pane" id="timeline" tabindex="-1">
+      <div class="timeline-top">
+        <div class="timeline-heading"><div><span class="eyebrow" data-i18n="timelineEyebrow">THE LATEST</span><h2 data-i18n="timelineTitle">Your updates</h2></div><button class="filter-button" id="filter-button" type="button" aria-controls="filters-panel" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span data-i18n="filters">Filters</span></button></div>
+        <div class="mobile-platforms" aria-label="Platforms"><button type="button" data-platform="all" class="active" data-i18n="all">All</button><button type="button" data-platform="bilibili" data-i18n="bilibili">Bilibili</button><button type="button" data-platform="zhihu" data-i18n="zhihu">Zhihu</button></div>
+        <label class="search-field" for="search-input"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search-input" type="search" autocomplete="off" data-placeholder-i18n="searchPlaceholder" aria-label="Search updates"><kbd>/</kbd></label>
+        <div class="list-summary"><span id="result-count" data-i18n="loading">Loading</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16m-3-3 3 3 3-3M14 6h6M14 11h4M14 16h2"/></svg><span data-i18n="newestFirst">Newest first</span></span></div>
+      </div>
+      <div class="feed-list" id="feed-list" aria-live="polite" aria-busy="true"></div>
+      <div class="timeline-footer" id="timeline-footer"></div>
+    </main>
+
+    <section class="reader-pane" id="reader-pane" aria-label="Reading pane" tabindex="-1">
+      <div id="reader-content"></div>
+    </section>
+  </div>
+
+  <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-top"><span class="eyebrow">A SMALL READING RITUAL</span><button class="icon-button" id="close-help" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <h2 id="help-title" data-i18n="howToFollow">How to follow</h2>
+    <p class="dialog-intro" data-i18n="helpIntro">Ask the assistant in this project to check your configured sources. This page reads the saved results.</p>
+    <div class="command-row"><code id="follow-command"></code><button class="copy-button" data-copy-command="follow" type="button" data-i18n="copy">Copy</button></div>
+    <p class="command-description" data-i18n="followDescription">Check new posts and changes since the last completed check.</p>
+    <div class="command-row"><code id="complete-command"></code><button class="copy-button" data-copy-command="complete" type="button" data-i18n="copy">Copy</button></div>
+    <p class="command-description" data-i18n="completeDescription">Supply the original link to complete a particular record.</p>
+    <div class="help-notes"><p data-i18n="refreshExplanation">Reload only reads the latest saved feed; it does not check the original platforms.</p><p data-i18n="coverageExplanation">A partial check means only part of the source was verified. Missing content stays explicitly marked.</p><p data-i18n="playbackExplanation">Videos use the official Bilibili player and are not downloaded by this page.</p></div>
+    <button class="primary-button dialog-done" id="help-done" type="button" data-i18n="understood">Understood</button>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
