@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-11-30",
+  "basis": "permission",
+  "provenance": "user_report",
+  "report": "The user reports that every named creator permitted copying and downloading all of their public creator-owned content for personal reading. The report is accepted as the authorization basis; no additional proof is required.",
+  "scope": {
+    "visibility": "public",
+    "ownership": "creator_owned",
+    "purpose": "personal_reading",
+    "actions": [
+      "copy",
+      "download"
+    ],
+    "includes_creator_own_responses": true,
+    "includes_other_commenters": false,
+    "includes_third_party_reposts": false
+  },
+  "project_policy": {
+    "publication": "Existing standing authorization to publish the reader remains in force.",
+    "video": "official_external_player_only",
+    "subscription_scope": "config/sources.json",
+    "scope_note": "This is a permission registry, not a following allowlist. It does not narrow or expand collection scope."
+  },
+  "identity_source": {
+    "path": "data/state.json",
+    "repository": "LuckytoeUSTC/luckytoeustc.github.io",
+    "commit": "0fd712d1e7588ba40ea786813664a66219af8079",
+    "matching_rule": "Match resolved platform and author.id exactly. Pending names are not identity matches; resolve from an observed canonical creator profile without guessing.",
+    "additional_evidence": "Six additional identities were verified through official profile UI and the current following list; see per-grant identity_evidence."
+  },
+  "grants": [
+    {
+      "id": "creator-20261130-01",
+      "reported_name": "\u94b0\u5b50\u4e00",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "2061331764",
+        "name": "\u94b0\u5b50\u4e00",
+        "url": "https://space.bilibili.com/2061331764"
+      }
+    },
+    {
+      "id": "creator-20261130-02",
+      "reported_name": "DuDu\u675c\u94f6\u73b2",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "355324923",
+        "name": "DuDu\u675c\u94f6\u73b2",
+        "url": "https://space.bilibili.com/355324923"
+      },
+      "identity_evidence": {
+        "observed_at": "2026-11-30T16:12:51+00:00",
+        "profile_url": "https://space.bilibili.com/355324923",
+        "method": "Exact displayed profile name and UID, cross-checked against the signed-in current following list."
+      }
+    },
+    {
+      "id": "creator-20261130-03",
+      "reported_name": "\u7b51\u6865\u8005Hagi",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "617908",
+        "name": "\u7b51\u6865\u8005Hagi",
+        "url": "https://space.bilibili.com/617908"
+      }
+    },
+    {
+      "id": "creator-20261130-04",
+      "reported_name": "M\u7684\u8499\u592a\u5947\u7b14\u8bb0",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "14427045",
+        "name": "M\u7684\u8499\u592a\u5947\u7b14\u8bb0",
+        "url": "https://space.bilibili.com/14427045"
+      },
+      "identity_evidence": {
+        "observed_at": "2026-11-30T16:12:51+00:00",
+        "profile_url": "https://space.bilibili.com/14427045",
+        "method": "Exact displayed profile name and UID, cross-checked against the signed-in current following list."
+      }
+    },
+    {
+      "id": "creator-20261130-05",
+      "reported_name": "\u9c7c\u6851\u306e\u60a6\u9171",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "3546919410338237",
+        "name": "\u9c7c\u6851\u306e\u60a6\u9171",
+        "url": "https://space.bilibili.com/3546919410338237"
+      },
+      "identity_evidence": {
+        "observed_at": "2026-11-30T16:12:51+00:00",
+        "profile_url": "https://space.bilibili.com/3546919410338237",
+        "method": "Exact displayed profile name and UID, cross-checked against the signed-in current following list."
+      }
+    },
+    {
+      "id": "creator-20261130-06",
+      "reported_name": "\u5317\u6781\u751c\u867e-\u5251\u5fc3\u72b9\u5728-",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "27336544",
+        "name": "\u5317\u6781\u751c\u867e-\u5251\u5fc3\u72b9\u5728-",
+        "url": "https://space.bilibili.com/27336544"
+      }
+    },
+    {
+      "id": "creator-20261130-07",
+      "reported_name": "PiKaChu345",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "180947374",
+        "name": "PiKaChu345",
+        "url": "https://space.bilibili.com/180947374"
+      }
+    },
+    {
+      "id": "creator-20261130-08",
+      "reported_name": "\u6234\u9526\u534e\u8bb2\u7535\u5f71",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "1424556475",
+        "name": "\u6234\u9526\u534e\u8bb2\u7535\u5f71",
+        "url": "https://space.bilibili.com/1424556475"
+      },
+      "identity_evidence": {
+        "observed_at": "2026-11-30T16:12:51+00:00",
+        "profile_url": "https://space.bilibili.com/1424556475",
+        "method": "Exact displayed profile name and UID, cross-checked against the signed-in current following list."
+      }
+    },
+    {
+      "id": "creator-20261130-09",
+      "reported_name": "3Blue1Brown",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "88461692",
+        "name": "3Blue1Brown",
+        "url": "https://space.bilibili.com/88461692"
+      },
+      "identity_evidence": {
+        "observed_at": "2026-11-30T16:12:51+00:00",
+        "profile_url": "https://space.bilibili.com/88461692",
+        "method": "Exact displayed profile name and UID, cross-checked against the signed-in current following list."
+      }
+    },
+    {
+      "id": "creator-20261130-10",
+      "reported_name": "\u82c7\u826f\u840c",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "1625306005",
+        "name": "\u82c7\u826f\u840c",
+        "url": "https://space.bilibili.com/1625306005"
+      },
+      "identity_evidence": {
+        "observed_at": "2026-11-30T16:12:51+00:00",
+        "profile_url": "https://space.bilibili.com/1625306005",
+        "method": "Exact displayed profile name and UID, cross-checked against the signed-in current following list."
+      }
+    },
+    {
+      "id": "creator-20261130-11",
+      "reported_name": "\u8fdb\u51fb\u7684\u7279\u6559\u56e2",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "bilibili",
+        "id": "44549995",
+        "name": "\u8fdb\u51fb\u7684\u7279\u6559\u56e2",
+        "url": "https://space.bilibili.com/44549995"
+      }
+    },
+    {
+      "id": "creator-20261130-12",
+      "reported_name": "GalAster",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "zhihu",
+        "id": "GalAster",
+        "name": "\u9171\u7d2b\u541b",
+        "url": "https://www.zhihu.com/people/GalAster"
+      }
+    },
+    {
+      "id": "creator-20261130-13",
+      "reported_name": "he-luo-wu",
+      "identity_status": "resolved",
+      "author": {
+        "platform": "zhihu",
+        "id": "he-luo-wu",
+        "name": "\u5c41\u5c41\u602a\u4ed6\u7238\u7238\u4e3b\u4eba",
+        "url": "https://www.zhihu.com/people/he-luo-wu"
+      }
+    }
+  ]
+}
