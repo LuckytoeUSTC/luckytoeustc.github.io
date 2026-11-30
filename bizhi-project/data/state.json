@@ -19,7 +19,18 @@
         "threads": []
       },
       "content_hash": "e60bc169723f5417108a271ece8f456868ea475ac8e54829b3d845a95200f36f",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:dynamic:1276152938199253009",
@@ -78,6 +89,16 @@
           "full_body_delivered": false,
           "id": "legacy-delivery-20261130",
           "type": "historical"
+        },
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
         }
       ],
       "edited_at": null,
@@ -129,7 +150,18 @@
         "threads": []
       },
       "content_hash": "2c0c98b1f46a3e9a9758b8a4435ee3dbbd5bda54b4702f9fad25679d6d4a92d6",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:dynamic:1276464538081820712",
@@ -178,7 +210,18 @@
         "threads": []
       },
       "content_hash": "0206d7852f45c3537e4291b75b2c5c32f461e2f046bbe64a7723ba9314ea9bd2",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:dynamic:1276470379270897700",
@@ -228,7 +271,19 @@
         "threads": []
       },
       "content_hash": "42e392078c1a6276b0b72f386d5d9013bf67d71b11ac91f377fef7f94a91ed19",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1Bg1DzqET4",
@@ -293,6 +348,17 @@
           "full_body_delivered": false,
           "id": "legacy-delivery-20261130",
           "type": "historical"
+        },
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
         }
       ],
       "edited_at": null,
@@ -349,7 +415,19 @@
         "threads": []
       },
       "content_hash": "c4a0098f321b4448153a30925ff531c3b301080e9c24b689c5c2182020b9b7d8",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1MA1mz1ETg",
@@ -403,7 +481,19 @@
         "threads": []
       },
       "content_hash": "5b43acf6827982297ef06f0df3a9e833d0bd7af2bda1441a651a3c7337283a29",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1Qr1Sz4E2H",
@@ -457,7 +547,19 @@
         "threads": []
       },
       "content_hash": "195848c53affe04b06cfa50ca659fea7f3432a05fbba45ecd7443b56369893b4",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1Qr1Sz4EuM",
@@ -522,6 +624,17 @@
           "full_body_delivered": false,
           "id": "legacy-delivery-20261130",
           "type": "historical"
+        },
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
         }
       ],
       "edited_at": null,
@@ -578,7 +691,19 @@
         "threads": []
       },
       "content_hash": "41358724b368b4a7191dd6a5df7c6f30fa6d8e5b0fda4f20cbe14ab17f403549",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1dV1DzvE4T",
@@ -632,7 +757,19 @@
         "threads": []
       },
       "content_hash": "897722674b7050a75817c8237c81b5356db57dfa49bc81c8b7541967d16c8e6a",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1jZ1Xz5Evk",
@@ -686,7 +823,19 @@
         "threads": []
       },
       "content_hash": "92d20eebf6af645f0d27c956483d7959e285186132e0c3951d5f9d8c4aa89af2",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1mR1QzxE2X",
@@ -740,7 +889,19 @@
         "threads": []
       },
       "content_hash": "8c417ed3811d7f9144efcf0ff4b3e02ab9b636324b2a40da89cea9edbcfa8bd7",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1qG1DzKEcN",
@@ -794,7 +955,19 @@
         "threads": []
       },
       "content_hash": "0ff72ec1dd2a99df4d2c756fe0f70aeb83f52891b30d45f83e8e84417766e64a",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1qd1XzyEv9",
@@ -848,7 +1021,19 @@
         "threads": []
       },
       "content_hash": "a06e16cbcb7f84d7984ff570dbfcfc6138d3e82bb1bb0b8771e903d2f3d8cf15",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1qg1DzqEec",
@@ -902,7 +1087,19 @@
         "threads": []
       },
       "content_hash": "8bac74d5931b7ca7d0facf32460f527020289b252592d7be429fb560b7bf0a6e",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1r819zHEAy",
@@ -956,7 +1153,19 @@
         "threads": []
       },
       "content_hash": "52598a86c8a7f543d1ace89093b8cbf7f2b4f9c0a719b6dfa3dcf0a83ea77501",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1vL1DzPEVP",
@@ -1010,7 +1219,19 @@
         "threads": []
       },
       "content_hash": "57027cbd3bffff927db06beb04518b12a31e0c6320f5f84b08a5f6d4216c587a",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1vL1DzPEgX",
@@ -1064,7 +1285,19 @@
         "threads": []
       },
       "content_hash": "b84c61f92841d3105e2b08b24afaf332255a4ae6fcf12ce6ada749b2280e5b1d",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "partial",
+            "video": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "bilibili:video:BV1vV1DzvEdQ",
@@ -1118,7 +1351,18 @@
         "threads": []
       },
       "content_hash": "759ec1f296b1a806f2c6c58674f0cb22dbe5d6f48546c2337db83451c6957905",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-20T19:36:27+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2107307434998026948",
@@ -1170,7 +1414,18 @@
         "threads": []
       },
       "content_hash": "f3bafaa8dab7f43420047df44d5655652372aa460101af6b62c796e189655481",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2107529075728439096",
@@ -1222,7 +1477,18 @@
         "threads": []
       },
       "content_hash": "e93c10354a389847a483d2b39747e9766e23069383a0a952595e39f38733c4c1",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-22T13:40:25+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2107804782736024878",
@@ -1274,7 +1540,18 @@
         "threads": []
       },
       "content_hash": "7ed8b1321907b12415432ff0e0bce5367a726dbbd8c9a07eeb336bf6f88cb72c",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-25T16:41:35+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2107966615304279055",
@@ -1326,7 +1603,18 @@
         "threads": []
       },
       "content_hash": "6ff458686f182aaba6adcd008da92ee265ff02ad8f7c0b7c8cf69476c100458e",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-22T15:58:43+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2107983141461813059",
@@ -1378,7 +1666,18 @@
         "threads": []
       },
       "content_hash": "d528eb319c2f38cb15e5c411a5a0553b45fa0737ddfa9c51b3762de19a82b8dc",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-23T09:49:15+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2108244226475550132",
@@ -1430,7 +1729,18 @@
         "threads": []
       },
       "content_hash": "77854b89e8f4f0ba3157fb22c27c7cee0a75e4871b7a2b1f0316950f737f0db9",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-24T08:41:23+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2108582574977308354",
@@ -1482,7 +1792,18 @@
         "threads": []
       },
       "content_hash": "a68beac395599c74bd0dbc937c181f4c81ee7feefd2fba7fb8d4d407d2a275a4",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2108600835060060548",
@@ -1534,7 +1855,18 @@
         "threads": []
       },
       "content_hash": "ca0fbfa8ff11612249d34b95b885d2999bbf01559b7e8a2306d55fb4428e8d45",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2109010443650057731",
@@ -1586,7 +1918,18 @@
         "threads": []
       },
       "content_hash": "62b8b2e12be83ec0686f63ff0926c7bd202b4efe7f3b05472027c4e099c466a0",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-28T09:28:21+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2109075628247077879",
@@ -1638,7 +1981,18 @@
         "threads": []
       },
       "content_hash": "84c675b89f1ec4f65039f4fb396cbe9aeca0793efa68c410483ab400ebf92ba3",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2109102471180306011",
@@ -1690,7 +2044,18 @@
         "threads": []
       },
       "content_hash": "7b26ffcacec286c58bee91ba3ee9514fde0e0aa24540614608bafad9fa4290da",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-27T06:41:01+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2109289241863775663",
@@ -1742,7 +2107,18 @@
         "threads": []
       },
       "content_hash": "493dd20765ee2d096b5d5bbdc522177fbbf0a5885b042d5f832e613c42aab7ad",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2109375982423519682",
@@ -1794,7 +2170,18 @@
         "threads": []
       },
       "content_hash": "5cae6184f8467242f6abe18d4858f6e246e538065cb2af2926acd7bbedb04d9d",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-30T10:13:36+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2110059642424501573",
@@ -1846,7 +2233,18 @@
         "threads": []
       },
       "content_hash": "ccac346e86ba0024611031a77491af5488982ea213b5aff54222d62356486826",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": null,
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2110080169432048037",
@@ -1898,7 +2296,18 @@
         "threads": []
       },
       "content_hash": "473b2e82fa98cd641f194fea7c42cd8662bd1d75f8ba8855dd8bb1105a6044bb",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-29T05:37:55+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:answer:2110346799726778053",
@@ -1960,6 +2369,16 @@
           "full_body_delivered": false,
           "id": "legacy-delivery-20261130",
           "type": "historical"
+        },
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
         }
       ],
       "edited_at": null,
@@ -2024,6 +2443,16 @@
           "full_body_delivered": false,
           "id": "legacy-delivery-20261130",
           "type": "historical"
+        },
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
         }
       ],
       "edited_at": "2026-11-30T05:05:24+00:00",
@@ -2088,6 +2517,16 @@
           "full_body_delivered": false,
           "id": "legacy-delivery-20261130",
           "type": "historical"
+        },
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
         }
       ],
       "edited_at": "2026-11-30T08:37:19+00:00",
@@ -2142,7 +2581,18 @@
         "threads": []
       },
       "content_hash": "1dc758042a9f2cfc5e76ff762000d775d79ee97b024ca6b742d3010826eb4f51",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-25T13:04:09+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:article:2107222317814248500",
@@ -2190,7 +2640,18 @@
         "threads": []
       },
       "content_hash": "47ee7e6b91c05b999f09a5f12788913fe71b66ef0a2be4f3a3917968c17cb99c",
-      "deliveries": [],
+      "deliveries": [
+        {
+          "at": "2026-11-30T14:20:48+00:00",
+          "components": {
+            "metadata": "ready"
+          },
+          "id": "publication-a4e768fe54b09e65f738",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 1
+        }
+      ],
       "edited_at": "2026-11-27T17:50:17+00:00",
       "first_seen_at": "2026-11-30T14:02:10+00:00",
       "id": "zhihu:article:2109666252931217049",
@@ -2220,7 +2681,15 @@
       "video": null
     }
   },
-  "publications": [],
+  "publications": [
+    {
+      "at": "2026-11-30T14:20:48+00:00",
+      "feed_sha256": "a4e768fe54b09e65f7380fe36a8e93df6a44b9f9376dc2539efe8da0ea185247",
+      "id": "publication-a4e768fe54b09e65f738",
+      "item_count": 41,
+      "url": "https://luckytoeustc.github.io/bizhi/"
+    }
+  ],
   "runs": [
     {
       "counts": {
@@ -2324,5 +2793,5 @@
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-30T14:16:44+00:00"
+  "updated_at": "2026-11-30T14:20:48+00:00"
 }
