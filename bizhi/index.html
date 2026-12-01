@@ -30,7 +30,11 @@
         <span class="switch-track" aria-hidden="true"></span>
         <span id="mode-label">Tide</span>
       </label>
-      <time id="updated-time" aria-label="Feed updated, Beijing time"></time>
+      <div class="update-status" id="updated-status" hidden>
+        <span class="update-prefix"><span class="freshness-dot" id="freshness-dot" aria-hidden="true"></span>Last update:</span>
+        <span id="relative-time"></span>
+        <time id="updated-time" aria-label="Source checked, Beijing time"></time>
+      </div>
       <button class="feed-button" id="feed-button" type="button">Feed</button>
     </footer>
   </div>

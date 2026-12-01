@@ -13,6 +13,17 @@ const ITEM_TYPE_LABELS = {
   answer: "Answer",
   article: "Article"
 };
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+const FRESHNESS_TIME_STOPS = [[0, 0], [HOUR_MS, .05], [DAY_MS, .13], [7 * DAY_MS, .50], [30 * DAY_MS, 1]];
+const FRESHNESS_COLOR_STOPS = [
+  [0, 251, 178, 101], [.05, 245, 177, 106], [.1, 237, 175, 112],
+  [.13, 232, 173, 115], [.2, 220, 171, 121], [.3, 204, 166, 130],
+  [.4, 187, 162, 137], [.5, 173, 158, 143], [.6, 160, 154, 147],
+  [.7, 147, 149, 151], [.8, 135, 145, 153], [.9, 123, 141, 155],
+  [1, 111, 136, 155]
+];
 const state = {
   feed: null,
   items: [],
@@ -57,11 +68,84 @@ function formatDate(value, footer = false) {
   if (!date) return "";
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value));
   if (footer) {
-    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date);
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(date);
     const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-    return `${values.year}-${values.month}-${values.day} ${values.hour}:${values.minute}`;
+    return `${values.year}-${values.month}-${values.day} ${values.hour}:${values.minute}:${values.second}`;
   }
   return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Shanghai", year: "numeric", month: "short", day: "numeric", ...(dateOnly ? {} : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) }).format(date);
+}
+
+function latestSourceCheckTime(feed) {
+  const runs = Array.isArray(feed?.runs) ? feed.runs : [];
+  return [feed?.tide?.finished_at, feed?.tide?.started_at, ...runs.map((run) => run?.finished_at)]
+    .map((value) => typeof value === "string" || typeof value === "number" ? parseDate(value) : null)
+    .reduce((latest, date) => date && (!latest || date > latest) ? date : latest, null);
+}
+
+function formatElapsedTime(ageMs) {
+  const age = Math.max(0, Number(ageMs) || 0);
+  if (age < MINUTE_MS) return "just now";
+  if (age >= 30 * DAY_MS) return "more than 1 month";
+  const [unit, size] = age < HOUR_MS ? ["minute", MINUTE_MS]
+    : age < DAY_MS ? ["hour", HOUR_MS]
+    : age < 7 * DAY_MS ? ["day", DAY_MS] : ["week", 7 * DAY_MS];
+  const count = Math.floor(age / size);
+  return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+}
+
+function freshnessBandPosition(ageMs) {
+  const age = Math.max(0, Number(ageMs) || 0);
+  for (let i = 1; i < FRESHNESS_TIME_STOPS.length; i++) {
+    const previous = FRESHNESS_TIME_STOPS[i - 1];
+    const next = FRESHNESS_TIME_STOPS[i];
+    if (age <= next[0]) {
+      const fraction = (age - previous[0]) / (next[0] - previous[0]);
+      return previous[1] + fraction * (next[1] - previous[1]);
+    }
+  }
+  return 1;
+}
+
+function freshnessRGB(ageMs) {
+  const position = freshnessBandPosition(ageMs);
+  for (let i = 1; i < FRESHNESS_COLOR_STOPS.length; i++) {
+    const previous = FRESHNESS_COLOR_STOPS[i - 1];
+    const next = FRESHNESS_COLOR_STOPS[i];
+    if (position <= next[0]) {
+      const fraction = (position - previous[0]) / (next[0] - previous[0]);
+      return [1, 2, 3].map((channel) => previous[channel] + fraction * (next[channel] - previous[channel]));
+    }
+  }
+  return FRESHNESS_COLOR_STOPS[FRESHNESS_COLOR_STOPS.length - 1].slice(1);
+}
+
+function freshnessColor(ageMs) {
+  return `rgb(${freshnessRGB(ageMs).join(", ")})`;
+}
+
+function updateFooter(nowMs = Date.now()) {
+  const status = $("#updated-status");
+  const time = $("#updated-time");
+  const relative = $("#relative-time");
+  const dot = $("#freshness-dot");
+  const checkedAt = latestSourceCheckTime(state.feed);
+  status.hidden = !checkedAt;
+  if (!checkedAt) {
+    time.textContent = "";
+    time.removeAttribute("datetime");
+    relative.textContent = "";
+    dot.style.removeProperty("background-color");
+    return;
+  }
+  const age = Math.max(0, nowMs - checkedAt.getTime());
+  relative.textContent = formatElapsedTime(age);
+  time.textContent = formatDate(checkedAt, true);
+  time.dateTime = checkedAt.toISOString();
+  dot.style.backgroundColor = freshnessColor(age);
+}
+
+function refreshFooterWhileVisible() {
+  if (!document.hidden) updateFooter();
 }
 
 function sortTime(item) {
@@ -259,14 +343,7 @@ function render() {
   $("#mode-label").textContent = state.stream ? "Stream" : "Tide";
   renderTimeline();
   renderReader();
-  const time = $("#updated-time");
-  const checkedAt = [state.feed?.tide?.finished_at, state.feed?.tide?.started_at, ...(state.feed?.runs || []).map((run) => run.finished_at)]
-    .filter((value) => parseDate(value))
-    .sort((a, b) => parseDate(b) - parseDate(a))[0];
-  const updateLabel = formatDate(checkedAt, true);
-  time.innerHTML = updateLabel ? `<span>Last update: </span><span>${escapeHTML(updateLabel)}</span>` : "";
-  if (parseDate(checkedAt)) time.dateTime = parseDate(checkedAt).toISOString();
-  else time.removeAttribute("datetime");
+  updateFooter();
 }
 
 function selectDirectory(platform, author = null) {
@@ -357,5 +434,8 @@ $("#mode-switch").addEventListener("change", (event) => {
 });
 $("#feed-button").addEventListener("click", loadFeed);
 $$('[data-back]').forEach((button) => button.addEventListener("click", () => updateView(button.dataset.back)));
+document.addEventListener("visibilitychange", refreshFooterWhileVisible);
+window.addEventListener("pageshow", refreshFooterWhileVisible);
+setInterval(refreshFooterWhileVisible, 30 * 1000);
 
 loadFeed();

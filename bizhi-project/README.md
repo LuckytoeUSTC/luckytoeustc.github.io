@@ -21,8 +21,17 @@ The footer spans the first two panes. Its switch defaults to `Tide`, the latest
 collection batch's newly discovered items. Switching to `Stream` displays the
 entire archive. Counts follow the selected mode. A subtly outlined text-only
 `Feed` button reloads published data. The latest observed source-check time is
-displayed in Beijing time after `Last update: `. Original supplements update that
-time without changing Tide membership.
+shown as a small solid freshness dot, `Last update: `, English elapsed time, and
+a full Beijing timestamp including seconds. The dot cools continuously from the
+supplied warm color to its blue-gray endpoint over 30 days, without a glow.
+Elapsed labels use whole minutes, hours, days, and weeks; at 30 days they become
+exactly `more than 1 month`. Future times count as `just now`. No update indicator
+appears without a valid acquisition/check time. Publication receipts are excluded.
+Original supplements update that time without changing Tide membership.
+
+A footer-only refresh runs every 30 seconds while the page is visible and runs
+again when visibility resumes. It neither reloads the feed nor rerenders the
+reader or player. The footer grows modestly when its text wraps on narrow screens.
 
 Only Timeline titles carry a tiny outlined monospace type label: `Post` for
 text/image/repost content, `Video`, `Answer`, or `Article`. The reader has no

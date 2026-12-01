@@ -57,13 +57,22 @@ remote state before every run. Never infer completion from chat memory.
   title: `Post` for text/image/repost content, `Video`, `Answer`, or `Article`.
 - Place the mode switch, update time prefixed by `Last update: `, and a subtle
   outlined text-only `Feed` button in one footer spanning the directory and
-  timeline. Display dates in `Asia/Shanghai`.
+  timeline. A solid 6px freshness dot sits immediately before `Last update:`;
+  follow the prefix with English elapsed time and the full `Asia/Shanghai`
+  timestamp. Use actual acquisition/check run times, never publication receipts.
+  Hide the dot and update text when no valid source-check time exists.
+- Freshness uses `just now`, whole minutes/hours/days/weeks, then exactly
+  `more than 1 month` at 30 days. Clamp future timestamps to zero age. Interpolate
+  the supplied warm-to-cool color band continuously through positions 0, .05,
+  .13, .50, and 1 at ages 0, 1 hour, 1 day, 7 days, and 30 days, respectively.
+  Refresh only the footer while open and on visibility resume; do not rerender
+  playback or refetch the feed. Let the footer wrap without clipping its text.
 - The switch defaults off: `Tide` shows newly discovered IDs in the latest
   collection batch. Switch on: `Stream` shows all records. These are not unread
   flags; opening entries, rebuilding, or publishing does not clear Tide.
 - Do not display branding, slogans, guides, search, source-navigation links,
-  provenance panels, status badges, type labels outside Timeline, colored dots,
-  or supplement instructions.
+  provenance panels, status badges, type labels outside Timeline, extra colored
+  dots, or supplement instructions.
   Keep necessary internal completeness and coverage evidence in the ledger.
 - Display only `Unaccessible` centered in an unavailable body region. Do not
   mark a missing or partial body complete to make the interface look finished.
