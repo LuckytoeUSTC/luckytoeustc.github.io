@@ -19,12 +19,16 @@ Only the `B` and `Z` letter tiles are retained as navigation icons.
 
 The footer spans the first two panes. Its switch defaults to `Tide`, the latest
 collection batch's newly discovered items. Switching to `Stream` displays the
-entire archive. Counts follow the selected mode. A `Feed` button reloads the
-published data, and the timestamp is displayed in Beijing time.
+entire archive. Counts follow the selected mode. A subtly outlined text-only
+`Feed` button reloads published data. The latest observed source-check time is
+displayed in Beijing time after `Last update: `. Original supplements update that
+time without changing Tide membership.
 
-The reader has no search, guides, badges, provenance toolbar, or open-original
-links. An unavailable body region displays only `Unaccessible`. The backend
-continues to retain truthful coverage and completeness records.
+Only Timeline titles carry a tiny outlined monospace type label: `Post` for
+text/image/repost content, `Video`, `Answer`, or `Article`. The reader has no
+search, guides, status badges, provenance toolbar, or open-original links. An
+unavailable body region displays only `Unaccessible`. The backend continues to
+retain truthful coverage and completeness records.
 
 Supplied or permitted original text, images, references, questions, and relevant
 uploader discussion threads use the reading pane. Official Bilibili players load
@@ -65,10 +69,12 @@ python3 -m bizhiproof build
 python3 -m bizhiproof validate --public dist/data/feed.json
 ```
 
-`browser-adapters/` contains read-only DOM metadata extraction functions. They must
-run through the supported browser API after the active page is inspected. They
-make no network requests, access no cookies, and do not extract article bodies.
-The normalization helper accepts these observations without rewriting the engine.
+`browser-adapters/` contains separate read-only DOM collectors for list metadata
+and authorized originals. Run them through the supported browser API after
+inspecting the active page. They make no network requests and access no cookies
+or hidden application state. `tools/prepare_intake.py` normalizes discovery data;
+`tools/prepare_originals.py` prepares supplements from verified original pages.
+See `browser-adapters/README.md` before choosing a collector.
 
 ## Record meaning
 
@@ -79,10 +85,16 @@ the ledger retains detailed reasons. A source window is complete only if its
 actual boundary was observed. Tide is independent of reading or delivery status;
 edits and supplements do not create new entries.
 
-The public reader accepts user-provided or authorized original bodies. Its first
-dataset includes metadata discovered from the configured sources. Do not infer
-permission for batch republication from public access or a personal-reading goal.
-See `docs/data-model.md` for the intake format and merge behavior.
+The public reader accepts user-provided or authorized original bodies. Its
+existing archive contains 21 Zhihu answers/articles and 20 Bilibili entries.
+Original-body supplements retain the same item IDs and acquisition batches;
+they do not count as newly discovered content.
+`config/creator-permissions.json` records the user's November 30, 2026 report of
+creator grants for copying public creator-owned content for personal reading.
+Match verified creator identities and cite the grant on each authorized import;
+pending identities and third-party content are not automatically covered. These
+grants do not change the following scope or the external-player video policy.
+See `docs/data-model.md` for the intake format, permission usage, and merge behavior.
 
 ## Publication
 

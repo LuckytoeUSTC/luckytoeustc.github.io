@@ -261,6 +261,107 @@ viewable or retrievable in an authenticated browser is not itself a reuse grant.
 The exporter rechecks the rule even if state was edited by hand. A previous grant
 is not silently applied to a new protected import with missing provenance.
 
+`config/creator-permissions.json` is the durable creator grant registry. It records
+the user's November 30, 2026 report that the thirteen named creators permitted
+copying and downloading all public creator-owned content for personal reading.
+The user's report is sufficient authorization; do not request additional proof.
+The registry is not a subscription allowlist, and does not change the configured
+source scope. The reader's standing publication authorization remains in force;
+videos still use the official external player rather than downloaded files.
+
+Registry `scope` applies to every entry in `grants`. Each grant has an immutable
+`id`, the exact `reported_name`, `identity_status`, and either a resolved `author`
+object (`platform`, `id`, `name`, `url`) or null. Match a resolved grant by platform
+and author ID, never by display name alone. Six identities initially remain
+pending: resolve them from an observed canonical profile before applying their
+grants, retaining the same grant ID. Known identities retain original display
+names; a reported Zhihu URL token need not equal its display name.
+
+The existing item-level `permission` basis needs no engine extension. For example,
+an import of GalAster's own permitted content can use:
+
+```json
+{
+  "reuse": {
+    "basis": "permission",
+    "source": "config/creator-permissions.json#creator-20261130-12"
+  }
+}
+```
+
+The source fragment identifies `grants[].id`; the referenced registry supplies
+the grant date, user-reported provenance, matched identity, and scope. Include this
+explicit `reuse` object on every import containing protected content. The
+registry is provenance for the collector, not an automatic engine-wide override.
+Since permission is item-level, it must cover all copied components in the item.
+Creator-owned bodies, images, descriptions, and the creator's own responses are
+covered. Other commenters' words and third-party material inside reposts are not
+covered merely because they appear under that creator's account. Use independent
+authorization for such material; keep discussion coverage partial or missing when
+necessary parent context cannot be included. Source links and metadata can remain.
+
+### Preparing already indexed originals
+
+`browser-adapters/zhihu-original.js` provides the supported browser-side original
+observation shape. Save observations as a JSON array, then run:
+
+```sh
+python3 tools/prepare_originals.py --input /absolute/path/to/observations.json --output /absolute/path/to/intake
+```
+
+The helper reads the current state, configured sources, and creator registry. It
+requires an exact existing canonical item URL and author profile match, plus one
+resolved permission grant matching the platform and author ID. Missing, duplicate,
+pending, or mismatched identities fail before intake files are written. It never
+creates source subscriptions or ingests state. `--root` selects another checkout;
+`--collection-id` can associate these files with an existing supplement operation.
+
+The same helper accepts the existing Bilibili video observation schema and full
+dynamic observations. Video observations provide `author` with a numeric UID and
+its observed profile, `body_text`, `published_display` including seconds, `images`,
+and `observed_at`. The display timestamp uses Bilibili's Shanghai timezone. Plain
+description paragraphs are preserved and explicit HTTPS references become links.
+An observed expand-description control leaves the body partial unless independent
+full-body review is explicitly recorded as `body_complete: true`.
+The helper does not collect or download video media. A blank description becomes
+not applicable only with `desc_explicitly_empty: true`, `desc_container_exists:
+true`, and `ready_state: complete`; otherwise missing text fails validation.
+
+Dynamics provide `author_name`, the clicked `author_profile_observed`, safe body
+HTML, images, references, and explicit `body_complete` evidence. The observer may
+add that boolean to an evidence copy after verifying the full content view; its
+absence is not interpreted as completeness. Existing titles and publication/edit
+timestamps are preserved, since a minute-resolution UI label must not overwrite
+known seconds. Full copied self-reposts also require `related_item_id` and a
+reference to an indexed original with the same author ID. Other creators' copied
+reposts require separately reviewed provenance outside this narrow helper.
+
+Bilibili discussion observations without stable comment IDs never become saved
+threads. Dynamics remain partial; video discussion coverage becomes partial when
+rendered discussion evidence was observed, otherwise its existing status is kept.
+The helper records incomplete comment attempts only for observed discussion that
+is not older than the item's current check; it imports no synthetic IDs or thread
+text. Replaying an older body observation cannot downgrade newer saved discussion.
+
+It groups patches by existing source into deterministic supplement runs. Runs stay
+`partial` with no claimed discovery window; full body readiness is independent of
+source coverage. A body is ready only when `collapsed` is false, `omitted` is empty,
+and safe HTML contains text, or equivalent explicit dynamic completeness was
+observed. Complete observations set images ready when present
+or not applicable when absent; incomplete observations leave images partial.
+Question titles and source publication/edit times are retained using the existing
+model's timestamp normalization. As in metadata intake, an edit timestamp equal to
+publication is treated as no distinct edit; the source observation retains both
+original values. Zhihu and dynamic plain body text is derived from safe HTML
+rather than the DOM's potentially UI-contaminated text; video descriptions retain
+the collector's isolated plain description text. It preserves the original HTML
+structure within the existing allowlist and retains source images and references.
+
+Every patch passes `merge_item`; the grouped batches also pass an in-memory ingest
+and state validation before output. `prepare-report.json` records change counts
+and verifies no new item IDs or Tide changes. It is a report, not an intake file.
+The operator can then ingest the per-source JSON files using the normal CLI.
+
 Body input has `format: html`, `html`, and `text`. Plain text can be supplied alone
 and is escaped into safe paragraph markup. Formatted HTML must use the strict tag
 and attribute allowlist. Scripts, iframes, event handlers, SVG, inline styles,

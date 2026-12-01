@@ -9,6 +9,10 @@ remote state before every run. Never infer completion from chat memory.
 - Project source prefix: `bizhi-project/`.
 - Public reader prefix: `bizhi/`.
 - Canonical ledger: `data/state.json`; source configuration: `config/sources.json`.
+- Creator reuse grants: `config/creator-permissions.json`. Accept the recorded
+  user-reported grants without requesting additional proof. Match resolved
+  platform and author ID; resolve pending identities from an observed canonical
+  profile, without guessing. The registry does not change subscription scope.
 - Preserve every path outside those two prefixes.
 - Keep all code, code comments, JSON, and generated HTML ASCII-only. Encode Chinese
   display strings with Unicode escapes or HTML entities.
@@ -31,6 +35,11 @@ remote state before every run. Never infer completion from chat memory.
 - Use user-provided or authorized full text and media for republication. Preserve
   original paragraphs, quotes, images, reference URLs, author identity, question
   title, and displayed publication/edit times. Leave unavailable fields missing.
+- Apply a creator grant only to public creator-owned content, including their own
+  responses. It does not authorize other commenters or third-party reposts. Each
+  protected import must cite the applicable registry grant in `reuse.source` with
+  `reuse.basis: permission`; the reader's standing publication authorization and
+  official-player-only video policy remain in force.
 - For Bilibili discussions, preserve meaningful uploader-involved threads with
   parent context. Match uploader identity by UID, not display name. Do not label
   partially expanded comments complete.
@@ -44,13 +53,17 @@ remote state before every run. Never infer completion from chat memory.
   each with its letter tile and indented author names with parenthesized counts.
 - Selecting a platform combines its authors; selecting an author narrows the
   adjacent `Timeline`. Mix content types in chronological order.
-- Place the mode switch, update time, and text-only `Feed` button in one footer
-  spanning the directory and timeline. Display dates in `Asia/Shanghai`.
+- Only Timeline entries have a tiny outlined monospace type label before the
+  title: `Post` for text/image/repost content, `Video`, `Answer`, or `Article`.
+- Place the mode switch, update time prefixed by `Last update: `, and a subtle
+  outlined text-only `Feed` button in one footer spanning the directory and
+  timeline. Display dates in `Asia/Shanghai`.
 - The switch defaults off: `Tide` shows newly discovered IDs in the latest
   collection batch. Switch on: `Stream` shows all records. These are not unread
   flags; opening entries, rebuilding, or publishing does not clear Tide.
 - Do not display branding, slogans, guides, search, source-navigation links,
-  provenance panels, type/status badges, colored dots, or supplement instructions.
+  provenance panels, status badges, type labels outside Timeline, colored dots,
+  or supplement instructions.
   Keep necessary internal completeness and coverage evidence in the ledger.
 - Display only `Unaccessible` centered in an unavailable body region. Do not
   mark a missing or partial body complete to make the interface look finished.
@@ -75,6 +88,9 @@ ChatGPT or collect from logged-in source sites.
 3. Use `browser-adapters/` only after verifying the live DOM still matches.
 4. `python3 tools/prepare_intake.py --input <observation.json> --output <directory>`:
    normalize the supported browser metadata export into per-source intake batches.
+   For authorized original pages, use `tools/prepare_originals.py` with the same
+   input/output arguments. The helper matches existing IDs and resolved creator
+   grants, preserves source structure, and prepares supplement batches only.
 5. `python3 -m bizhiproof ingest <batch.json>`: merge observations atomically.
 6. `python3 -m bizhiproof validate`: validate canonical records.
 7. `python3 -m bizhiproof build`: produce `dist/`.

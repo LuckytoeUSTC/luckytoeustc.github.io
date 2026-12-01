@@ -79,3 +79,65 @@ the checkbox checked. Preserve the supported off-request parameter, but do not
 report the actual danmaku default as off until verified. Do not inject into the
 cross-origin provider or treat a browser preference change as an application fix.
 No media file was downloaded during verification.
+
+## 2026-12-01: authorized original supplements
+
+Recorded the owner's November 30 permission report for 13 creators in
+`config/creator-permissions.json`. All identities are resolved to observed
+canonical profiles: 11 Bilibili UIDs and the two configured Zhihu accounts. The
+six previously unindexed Bilibili creators were checked against their official
+profiles and the current signed-in following list. This registry does not freeze
+the following list or expand the Zhihu subscription scope.
+
+Revisited the existing 41 records without starting a new discovery collection.
+All 21 Zhihu originals (19 answers and two articles) now retain their full source
+bodies, question titles where applicable, reference links, and 26 original body
+images. The four Bilibili dynamic/repost bodies are complete, including a
+same-author quoted original and two images opened through the source's large
+image viewer. Thirteen video descriptions are complete; three videos explicitly
+have no description. All 16 videos retain official external-player links.
+
+The resulting archive has 38 ready bodies, three not-applicable bodies, and 28
+image records. No body or image component remains missing or partial among these
+41 items. A not-applicable description no longer produces a misleading empty
+Unaccessible region. The footer now shows the latest observed source-check time,
+including supplements, without counting publication itself as source collection.
+Tide retains 35 IDs; Stream retains 41 IDs.
+
+Two uploader-owned chapter comments are complete at the recorded observation
+time: each source page displayed one comment, one loaded root thread, and no
+reply expansion controls. They use explicitly derived content-evidence IDs, not
+fabricated platform comment IDs. Eighteen other Bilibili discussion components
+remain missing or partial. Two additional uploader statements with unexpanded
+replies remain in `data/pending-comment-evidence.json`; they are not displayed as
+complete discussions. The same file preserves the provenance of the two imported
+comments. Other commenters and third-party repost originals are not automatically
+covered by the creator grants.
+
+The installed skill and repository workflow now reuse permission-aware original
+collectors and `tools/prepare_originals.py`. Supplements match existing item IDs,
+observed author profiles, and exact resolved creator grants before normalization.
+They cannot add newly discovered IDs or alter Tide. No videos, media streams, or
+download packages were created for this operation.
+
+## 2026-12-01: timeline types and footer
+
+Added the requested Post, Video, Answer, and Article labels only before titles
+in Timeline. Text/image posts and reposts share Post; the directory and reading
+pane remain free of type labels. Labels use a small monospace face and a thin
+rectangular outline. Feed now has a subtle outlined button treatment, and the
+shared footer prefixes its Beijing source-check time with Last update:.
+
+The existing 41-item archive and 35-item Tide collection are preserved. The
+27-test suite and canonical/public-feed validation passed. Browser preview
+checks verified all four labels, footer and button styling, retained archive
+counts, full article rendering, source image loading without duplicates, and
+the complete uploader chapter comment on a video with no description.
+
+A follow-up check revisited the four dynamic discussions and two previously
+pending uploader-root video discussions. Six supplements retain 16 complete
+uploader statements and explicitly identified short parent-context excerpts.
+All six discussions remain partial: traversal or third-party original content
+is incomplete. No new item or source-window completion is claimed. The newer
+creator-comment evidence reconciles earlier captures instead of inventing
+platform IDs. The two already complete chapter comments remain complete.

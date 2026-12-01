@@ -4,6 +4,15 @@ const PLATFORMS = [
   { id: "bilibili", name: "BiliBili", letter: "B" },
   { id: "zhihu", name: "Zhihu", letter: "Z" }
 ];
+const ITEM_TYPE_LABELS = {
+  text_post: "Post",
+  image_post: "Post",
+  repost: "Post",
+  dynamic: "Post",
+  video: "Video",
+  answer: "Answer",
+  article: "Article"
+};
 const state = {
   feed: null,
   items: [],
@@ -117,7 +126,9 @@ function renderTimeline() {
   }
   list.innerHTML = state.visible.map((item) => {
     const date = timelineTime(item);
-    return `<button class="timeline-entry" type="button" data-item="${escapeHTML(item.id)}" aria-current="${state.selectedId === item.id}"><span class="entry-title">${escapeHTML(itemTitle(item))}</span>${date ? `<time class="entry-time">${escapeHTML(date)}</time>` : ""}</button>`;
+    const typeLabel = ITEM_TYPE_LABELS[item.kind] || "";
+    const typeTag = typeLabel ? `<span class="entry-type">${typeLabel}</span>` : "";
+    return `<button class="timeline-entry" type="button" data-item="${escapeHTML(item.id)}" aria-current="${state.selectedId === item.id}"><span class="entry-title">${typeTag}${escapeHTML(itemTitle(item))}</span>${date ? `<time class="entry-time">${escapeHTML(date)}</time>` : ""}</button>`;
   }).join("");
   list.scrollTop = scroll;
 }
@@ -218,7 +229,7 @@ function renderReader() {
   if (bodyReady && !bodyNode.childNodes.length && text(item.body?.text).trim()) { bodyNode.className = "plain-content"; bodyNode.textContent = item.body.text; }
   if (!imagesReady) $$("img", bodyNode).forEach((image) => image.remove());
   const hasBody = Boolean(bodyNode.textContent.trim() || bodyNode.querySelector("img"));
-  const body = hasBody ? `<div class="prose${bodyNode.className ? ` ${bodyNode.className}` : ""}">${bodyNode.innerHTML}</div>` : '<div class="unaccessible">Unaccessible</div>';
+  const body = hasBody ? `<div class="prose${bodyNode.className ? ` ${bodyNode.className}` : ""}">${bodyNode.innerHTML}</div>` : item.status?.body === "not_applicable" && !stale.has("body") ? "" : '<div class="unaccessible">Unaccessible</div>';
   const published = formatDate(item.published_at);
   const edited = formatDate(item.edited_at);
   const dates = `${published ? `<time>${escapeHTML(published)}</time>` : ""}${edited ? `<time>Edited ${escapeHTML(edited)}</time>` : ""}`;
@@ -249,8 +260,11 @@ function render() {
   renderTimeline();
   renderReader();
   const time = $("#updated-time");
-  const checkedAt = state.feed?.tide?.finished_at || state.feed?.tide?.started_at;
-  time.textContent = formatDate(checkedAt, true);
+  const checkedAt = [state.feed?.tide?.finished_at, state.feed?.tide?.started_at, ...(state.feed?.runs || []).map((run) => run.finished_at)]
+    .filter((value) => parseDate(value))
+    .sort((a, b) => parseDate(b) - parseDate(a))[0];
+  const updateLabel = formatDate(checkedAt, true);
+  time.innerHTML = updateLabel ? `<span>Last update: </span><span>${escapeHTML(updateLabel)}</span>` : "";
   if (parseDate(checkedAt)) time.dateTime = parseDate(checkedAt).toISOString();
   else time.removeAttribute("datetime");
 }

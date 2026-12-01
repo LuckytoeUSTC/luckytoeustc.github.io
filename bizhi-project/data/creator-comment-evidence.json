@@ -1,0 +1,506 @@
+{
+  "identity_policy": {
+    "context_scheme": "comment-context-sha256 uses the same tuple with the selected short excerpt; it identifies contextual evidence, not the full parent comment.",
+    "created_at_policy": "Unknown exact timestamps remain null; minute-only and relative display labels are retained as evidence without invented seconds.",
+    "input": "SHA-256 of compact ensure_ascii JSON [item_id, author.id, original_text], UTF-8.",
+    "meaning": "Explicitly adopted content-observation identities, never Bilibili rpid values.",
+    "scheme": "comment-evidence-sha256"
+  },
+  "records": [
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 19:49",
+      "evidence_id": "comment-evidence-sha256:5fb79700fbca44b3b89ddea65924608707c7a6392e123db300199e4a7d943015",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276152938199253009",
+      "observed_at": "2026-12-01T08:29:57.403Z",
+      "parent_context": {
+        "author": {
+          "id": "539480814",
+          "name": "limpersist"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 08:56",
+        "evidence_id": "comment-context-sha256:35767bfca6457af2ef710e3b7c661cf3fe1c964062ff69462a11bcb0194c5d39",
+        "excerpt": "\u4e0d\u5141\u8bb8\u5c11\u53d1",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276152938199253009",
+      "text": "\u52a8\u6001\u5b9e\u5728\u662f\u592a\u788e\u4e86",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 19:49",
+      "evidence_id": "comment-evidence-sha256:e0d4832306332386ca844d5335c4c0c8ed6b9db0984c1e5de5ee605492d713c2",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276152938199253009",
+      "observed_at": "2026-12-01T08:29:57.403Z",
+      "parent_context": {
+        "author": {
+          "id": "393229130",
+          "name": "\u76f8\u601d-\u6797"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 00:04",
+        "evidence_id": "comment-context-sha256:11562c279ee0b602626f4b70bdb49c12fffcdb5850a186a2c60991452ad2bc50",
+        "excerpt": "\u53d1\u5457\uff0c\u7231\u770b",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276152938199253009",
+      "text": "\u6211\u4e89\u53d6\u591a\u53d1\u89c6\u9891\u548c\u6709\u6df1\u5ea6\u4e00\u70b9\u7684\u5185\u5bb9\u3002\u52a8\u6001\u592a\u788e\u4e86",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-29 23:35",
+      "evidence_id": "comment-evidence-sha256:340ab1157964f95fec6b29c6d5188a7a7c50b4639adc13b8a5ce173b2ee1800c",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276152938199253009",
+      "observed_at": "2026-12-01T08:29:57.403Z",
+      "parent_context": {
+        "author": {
+          "id": "527437451",
+          "name": "\u6218\u795eNapoleon"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-29 23:34",
+        "evidence_id": "comment-context-sha256:1e952b750ad20257f20a54c2e56674350a9bf2e04997b5ae9b3ef8e7df5de181",
+        "excerpt": "\u53ef\u4ee5\u8bb0\u7b14\u8bb0\u91cc",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276152938199253009",
+      "text": "\u5bf9\u5bf9\u5bf9\uff0c\u6211\u53ef\u4ee5\u628a\u6211\u60f3\u8868\u8fbe\u7684\u901a\u8fc7\u5199\u4f5c\u7684\u65b9\u5f0f\u6253\u78e8\u6e05\u695a\u4e86\uff0c\u6574\u4f53\u5b8c\u6210\u5ea6\u6bd4\u8f83\u9ad8\u4e86\u518d\u53d1\u3002\u6211\u8ba4\u4e3a\u8fd9\u6837\u6bd4\u788e\u7247\u5316\u7684\u63a8\u6587\u8981\u597d",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 19:49",
+      "evidence_id": "comment-evidence-sha256:9934387dddd634baaef8697c9169b9427e76de5c0dc51d1e2756745f475bb998",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276152938199253009",
+      "observed_at": "2026-12-01T08:29:57.403Z",
+      "parent_context": {
+        "author": {
+          "id": "1657406012",
+          "name": "\u9da4\u9da4\u771f\u5e05"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 12:02",
+        "evidence_id": "comment-context-sha256:a9a89ef7140de48d631b2919e108ef26de25612f0134c9580ce0fd5c8258128b",
+        "excerpt": "\u53cb\u597d\u804a\u5929",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276152938199253009",
+      "text": "\u53ef\u4ee5\u5728\u76f4\u64ad\u7684\u65f6\u5019\u804a\u5929\u554a",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 19:50",
+      "evidence_id": "comment-evidence-sha256:ee7540ad0e0ebfd7904094f6d39522a2c37f3eab56f7dcde1a555ba0f7c08216",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276152938199253009",
+      "observed_at": "2026-12-01T08:29:57.403Z",
+      "parent_context": {
+        "author": {
+          "id": "299618007",
+          "name": "Michaele_"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 00:36",
+        "evidence_id": "comment-context-sha256:2cd63f92f4aa4b6bd1bd15bfe6d1e95fe1a3e39f94fa2ec5770cbfb486b151b5",
+        "excerpt": "\u5c3d\u60c5\u8868\u8fbe",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276152938199253009",
+      "text": "\u6211\u5176\u5b9e\u4e0d\u592a\u559c\u6b22\u9ad8\u66dd\u5149\u3002\u8fd9\u5c31\u76f8\u5f53\u4e8e\u53d8\u73b0\u7b5b\u9009\u53d7\u4f17\u5427",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "2061331764",
+        "is_up": true,
+        "name": "\u94b0\u5b50\u4e00"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 12:11",
+      "evidence_id": "comment-evidence-sha256:e3a8fa369339fcd5d0c8212e56355b6f06fbb4c954e8ffddf6a2f675928a74a9",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276348754390155330",
+      "observed_at": "2026-12-01T08:31:33.071Z",
+      "parent_context": {
+        "author": {
+          "id": "3690972972059590",
+          "name": "liuy0856"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 12:10",
+        "evidence_id": "comment-context-sha256:68f8d1d4574b4d3888465886160401974a4f78b11d0c7dbda6e282ae7b9f2dcc",
+        "excerpt": "\u6279\u6539\u8bd5\u5377",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-01"
+      },
+      "source_url": "https://t.bilibili.com/1276348754390155330",
+      "text": "\u4e00\u671f\u591f\u5417\uff1fhhh",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "2061331764",
+        "is_up": true,
+        "name": "\u94b0\u5b50\u4e00"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 12:11",
+      "evidence_id": "comment-evidence-sha256:62bd2448ab18129f70e840a17f55133344ed82f870b370a8aacdf834d9a76fdc",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276348754390155330",
+      "observed_at": "2026-12-01T08:31:33.071Z",
+      "parent_context": {
+        "author": {
+          "id": "501308203",
+          "name": "\u6211\u771f\u7684\u4e0d\u61c2\u4ee3\u6570\u62d3\u6251"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 12:10",
+        "evidence_id": "comment-context-sha256:070e77b7c30afa3a4271617a07dc88a66963e6959f5177dc66387b27523dd112",
+        "excerpt": "\u671f\u5f85\u4e0b\u6b21\u76f4\u64ad",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-01"
+      },
+      "source_url": "https://t.bilibili.com/1276348754390155330",
+      "text": "\u6211\u4e5f\u671f\u5f85hh",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 20:43",
+      "evidence_id": "comment-evidence-sha256:08240bb54a56d5f9935ad62d2b02debde05bcc9652025bf2728e6552e46a3b22",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276464538081820712",
+      "observed_at": "2026-12-01T08:32:28.625Z",
+      "parent_context": {
+        "author": {
+          "id": "691703142",
+          "name": "\u4e2d\u4e8c\u5c11\u5e74\u4e0d\u6703\u5922\u904a"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 20:29",
+        "evidence_id": "comment-context-sha256:2c27b0dc0cedb4f698e372af7ab6ba62dc59d54aebf60290a2a2157db8a4995b",
+        "excerpt": "\u6578\u5b78\u554f\u984c",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276464538081820712",
+      "text": "6.2 astra/max\u601d\u800324\u5c0f\u65f6\u641e\u4e0d\u5b9a\u7684\uff0c\u57fa\u672c\u90fd\u662f\u7814\u7a76\u7ea7\u522b\u4e86\u5457",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 21:12",
+      "evidence_id": "comment-evidence-sha256:5be90ec5660a854a3d979dbe179029b2b0736e81964ecc04b61a6b09a212fb71",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276464538081820712",
+      "observed_at": "2026-12-01T08:32:28.625Z",
+      "parent_context": {
+        "author": {
+          "id": "475063776",
+          "name": "\u9a6c\u53ef\u548c\u6ce2\u7f57111"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 21:04",
+        "evidence_id": "comment-context-sha256:9610f85a4a2ec799896c4e56079b7478f0084219885e2d5df4e4b79a2812fc5a",
+        "excerpt": "20\u500d\u7ed9\u505c\u4e86",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276464538081820712",
+      "text": "\u662f\u5427promax\u505c\u4e86\u3002\u73b0\u5728\u662fchatgpt pro + gemini ultra",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 20:18",
+      "evidence_id": "comment-evidence-sha256:c2dd281c9e7adcdd64806bd44b41cd2cd7cf6338e071ca2ecd7b207f86bea7d4",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276464538081820712",
+      "observed_at": "2026-12-01T08:32:28.625Z",
+      "parent_context": {
+        "author": {
+          "id": "265717279",
+          "name": "\u7ea2\u9ca4\u9c7c\u4e0e\u7eff\u9ca4\u9c7c\u4e0e_\u9a74"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 19:53",
+        "evidence_id": "comment-context-sha256:01465c3f4238ea9448ad412e1b58db96dde6e753e76505fc257a1591b483ae3f",
+        "excerpt": "\u6307\u6570\u7ea7\u589e\u957f",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276464538081820712",
+      "text": "\u6bd5\u7adf\u7814\u7a76\u8fd9\u79cd\u4e1c\u897f\uff0c\u672c\u6765\u5c31\u662f\u6ca1\u6709\u5c3d\u5934\u7684\uff0c\u65e0\u8bba\u518d\u5f3a\u4e5f\u4f1a\u5f88\u5feb\u9047\u5230\u77ed\u65f6\u95f4\u65e0\u6cd5\u7a81\u7834\u7684\u95ee\u9898\u3002",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "15\u5c0f\u65f6\u524d",
+      "evidence_id": "comment-evidence-sha256:993109999b3eb321a256bae8e316d965d13754b54558b3680f751260672ee030",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276464538081820712",
+      "observed_at": "2026-12-01T08:32:28.625Z",
+      "parent_context": {
+        "author": {
+          "id": "327393339",
+          "name": "\u539f\u795e\u3099\u309a"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 23:20",
+        "evidence_id": "comment-context-sha256:dd8d88c438b9c0649da78a68e065b5c9d156fc1f971959289c40379169afaba7",
+        "excerpt": "\u4f60\u7684\u786c\u76d8\u6709\u591a\u5927",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276464538081820712",
+      "text": "\u51e0\u5341\u4e2atb\u7684\u7ec4\u6210\u7684\u9635\u5217\u76d2\u3002",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "3\u5c0f\u65f6\u524d",
+      "evidence_id": "comment-evidence-sha256:f3af75fa47660201f2f1fbf6f48c680f524e7ed48bb770b8c4b98d904f6c1ee2",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276470379270897700",
+      "observed_at": "2026-12-01T08:33:05.628Z",
+      "parent_context": {
+        "author": {
+          "id": "649820692",
+          "name": "\u30c4\u30ad\u30df\u30df\u30aa"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "14\u5c0f\u65f6\u524d",
+        "evidence_id": "comment-context-sha256:91e0dba492713d11160a33a9862c02047939b798e2a0c7c51d1cb0bb6730b804",
+        "excerpt": "\u591a\u591a\u76f4\u64ad",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276470379270897700",
+      "text": "[\u7b11\u54ed] \u6211\u6bcf\u6b21\u76f4\u64ad\u90fd\u662f\u957f\u8dd1\u3002\u54ea\u80fd\u90a3\u4e48\u52e4\u5462\uff1f[\u559c\u6781\u800c\u6ce3]",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "3\u5c0f\u65f6\u524d",
+      "evidence_id": "comment-evidence-sha256:4f99cd9d9f8d1c5b781d8c243a304bda7a8c9ab6da76deb0c16e9f3edda82a17",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276470379270897700",
+      "observed_at": "2026-12-01T08:33:05.628Z",
+      "parent_context": {
+        "author": {
+          "id": "266151527",
+          "name": "\u65fa\u9759\u536b"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "11\u5c0f\u65f6\u524d",
+        "evidence_id": "comment-context-sha256:f3e5c9ff9c3597f092c5b4df4a5d9a2c086b86d94fd9a18de08f3e6dc295ca94",
+        "excerpt": "ai slop",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276470379270897700",
+      "text": "\u6211\u73b0\u5728\u5bf9AI\u5bb9\u5fcd\u7684\u5e95\u7ebf\u5c31\u662f\u3010\u6587\u7a3f\u4e0d\u80fd\u6709\u660e\u663eAI\u75d5\u8ff9\u3011\u3002\u56e0\u4e3a\u5982\u679c\u8fde\u601d\u60f3\u3001\u89c2\u70b9\u8868\u8fbe\u90fd\u662fAI\u7684\u8bdd\uff0c\u90a3\u535a\u4e3b\u4e0d\u5982\u7ed9\u6211\u4e00\u6bb5\u63d0\u793a\u8bcd\uff0c\u6211\u81ea\u5df1\u95eechatgpt\u3002",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "180947374",
+        "is_up": true,
+        "name": "PiKaChu345"
+      },
+      "created_at": null,
+      "displayed_time": "15\u5c0f\u65f6\u524d",
+      "evidence_id": "comment-evidence-sha256:3e5125a102c759c2f45933d43450506a7062ff8c58c910144e5880e437e18552",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:dynamic:1276470379270897700",
+      "observed_at": "2026-12-01T08:33:05.628Z",
+      "parent_context": {
+        "author": {
+          "id": "397186782",
+          "name": "\u725b\u75e3\u4e36"
+        },
+        "basis": "necessary_short_contextual_quotation",
+        "displayed_time": "2026-11-30 22:44",
+        "evidence_id": "comment-context-sha256:38132e483897af8f3d2091679c0d774200358ce04ea032ad7bd29175aebf0fc4",
+        "excerpt": "\u6211\u89c9\u5f97\u5f88\u597d\u554a",
+        "is_full_original": false
+      },
+      "platform_comment_id": null,
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-07"
+      },
+      "source_url": "https://t.bilibili.com/1276470379270897700",
+      "text": "\u6240\u4ee5\u5c31\u662f\u7ec6\u6c34\u957f\u6d41\u561b\u3002\u641e\u8fc7\u51e0\u6b21\u70ed\u70b9\uff0c\u7136\u540e\u53d1\u73b0\u8bc4\u8bba\u533a\u5f88\u4e0d\u8212\u670d",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "2061331764",
+        "is_up": true,
+        "name": "\u94b0\u5b50\u4e00"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 10:55",
+      "evidence_id": "comment-evidence-sha256:fbf184e1f745b1d6865921d4a7eb8b01680ed64a55246ebb38629506677ad387",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:video:BV1Tg1SzUEvK",
+      "observed_at": "2026-12-01T08:35:16.491Z",
+      "platform_comment_id": null,
+      "reconciles_pending_evidence_id": "comment-evidence-sha256:fbf184e1f745b1d6865921d4a7eb8b01680ed64a55246ebb38629506677ad387",
+      "reconciliation_note": "Same observed creator root position and text; current capture also preserves inline emoticon alt text.",
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-01"
+      },
+      "source_url": "https://www.bilibili.com/video/BV1Tg1SzUEvK/",
+      "text": "\u5177\u4f53\u7ed3\u679c\u7b80\u4ecb\u4e2d\u94fe\u63a5\uff0c\u5e76\u6ca1\u6709\u5b8c\u5168\u8bc1\u660e\u6269\u5f20\u9ece\u66fc\u731c\u60f3\uff0c\u800c\u4e14\u4e5f\u4e0d\u8ba9\u4eba\u610f\u5916\uff0c\u6bd5\u7adflevent\u8bf4\u8fc7\u4ed6\u7684\u65b9\u6cd5\u5e94\u8be5\u53ef\u4ee5\u63a8\u5e7f\u5230\u6269\u5c55\u9ece\u66fc\u731c\u60f3\u4e0a",
+      "thread_coverage": "partial"
+    },
+    {
+      "author": {
+        "id": "2061331764",
+        "is_up": true,
+        "name": "\u94b0\u5b50\u4e00"
+      },
+      "created_at": null,
+      "displayed_time": "2026-11-30 09:40",
+      "evidence_id": "comment-evidence-sha256:2647074a42a5cfd59d3c204826442cddf9dcff5aa6d89428eb38e7b80866159f",
+      "identity_type": "derived_content_observation_not_platform_rpid",
+      "item_id": "bilibili:video:BV1Dy1SzsE4w",
+      "observed_at": "2026-12-01T08:37:39.206Z",
+      "platform_comment_id": null,
+      "reconciles_pending_evidence_id": "comment-evidence-sha256:b19e9fb4226291220463bac78898c55716c65f9029245b1bb62b8bb6a1b5cc30",
+      "reconciliation_note": "Same observed creator root position and text; current capture also preserves inline emoticon alt text.",
+      "reuse": {
+        "basis": "permission",
+        "source": "config/creator-permissions.json#creator-20261130-01"
+      },
+      "source_url": "https://www.bilibili.com/video/BV1Dy1SzsE4w/",
+      "text": "2:19\u79d2\u5904\u5927\u5bb6\u542c\u5230\u4e86\u4e00\u58f0\u5927\u58f0\u7684\u543c\u53eb\u5417\uff1f\u90a3\u662f\u4eba\u543c\u6211\uff0c\u4e0d\u662f\u52a8\u7269[\u7b11\u54ed]\uff0c\u5728\u7f8e\u56fd\u65e5\u5e38\u5237\u65b0\u8fd9\u6837\u7684NPC",
+      "thread_coverage": "partial"
+    }
+  ],
+  "schema_version": 1
+}
