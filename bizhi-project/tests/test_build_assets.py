@@ -8,6 +8,7 @@ import unittest
 from urllib.parse import parse_qs, urlsplit
 
 from bizhiproof.cli import build_site, initialize
+from bizhiproof.safety import ValidationError
 
 
 class AssetLinks(HTMLParser):
@@ -37,7 +38,9 @@ class BuildAssetTests(unittest.TestCase):
                 (web / name).write_bytes(content)
 
             def build_versions():
-                build_site(root)
+                result = build_site(root)
+                self.assertEqual(result["validation"], {"valid": True, "items": 0, "public_payload_checked": True})
+                self.assertEqual(result["feed_sha256"], hashlib.sha256((root / "dist/data/feed.json").read_bytes()).hexdigest())
                 links = AssetLinks()
                 links.feed((root / "dist/index.html").read_text(encoding="utf-8"))
                 versions = {}
@@ -64,6 +67,9 @@ class BuildAssetTests(unittest.TestCase):
                 sorted(path.relative_to(root / "dist").as_posix() for path in (root / "dist").rglob("*") if path.is_file()),
                 ["app.js", "data/feed.json", "index.html", "styles.css"],
             )
+            for output in ("tools", "browser-adapters", "README.md"):
+                with self.subTest(output=output), self.assertRaises(ValidationError):
+                    build_site(root, output)
 
 
 if __name__ == "__main__":

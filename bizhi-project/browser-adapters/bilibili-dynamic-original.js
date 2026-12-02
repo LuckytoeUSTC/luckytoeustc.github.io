@@ -2,6 +2,7 @@
   const target = new URL(expected);
   const current = new URL(location.href);
   const dynamicId = (url) => {
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
     if (url.hostname === "t.bilibili.com") {
       return url.pathname.match(/^\/(\d+)\/?$/)?.[1];
     }
@@ -10,7 +11,7 @@
     }
     return null;
   };
-  if (target.protocol !== "https:" || !dynamicId(target) || dynamicId(target) !== dynamicId(current)) {
+  if (!dynamicId(target) || dynamicId(target) !== dynamicId(current)) {
     throw new Error("The open page must match the expected dynamic ID.");
   }
   const content = document.querySelector(".opus-module-content");

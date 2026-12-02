@@ -63,6 +63,12 @@ canonical URL. Do not use `evaluate(source, url)` for this string-source form:
 evaluating the stored expression alone returns a function rather than collecting
 the page. Do not interpolate an unescaped URL into JavaScript source.
 
+Video, dynamic, and discussion adapters check both the expected and rendered
+HTTPS host and full item path. A matching BV or numeric ID on a different host,
+path, protocol, or nonstandard port is not the requested source. Dynamic
+identities may match between `t.bilibili.com/<id>` and the corresponding
+`www.bilibili.com/opus/<id>` page.
+
 The adapter reads the original video description, exact displayed publication
 time, author UID, and description images. It deliberately does not inspect any
 comment section. Use the separate discussion collector only when the current
@@ -112,13 +118,31 @@ self-repost selector was established; do not fabricate one.
 ## Authorized discussions
 
 Check `comment_policy` by exact creator UID before opening comments. Do not scan
-the other creators. Reuse `bilibili-comments.js` on an inspected video or Opus page:
+the other creators. Reuse `bilibili-comments.js` on an inspected video or Opus page.
+Before expanding any reply controls, verify that every loaded floor is still in
+its initial preview state, then capture that explicit phase:
 
 ```js
 const observation = await tab.playwright.evaluate(
-  source + "(" + JSON.stringify({url: canonicalUrl, item_id: stableItemId}) + ")"
+  source + "(" + JSON.stringify({url: canonicalUrl, item_id: stableItemId,
+    preview_phase: "initial"}) + ")"
 );
 ```
+
+Normalize and ingest this initial snapshot before collecting an expanded one.
+Then use `preview_phase: "expanded"` for subsequent snapshots. The existing
+normalizer matches platform IDs or unique prior author/content/floor identities,
+and the merge preserves earlier `is_default_preview: true` evidence even when an
+expanded snapshot marks that reply false. Do not copy flags by DOM position.
+
+An omitted or unrecognized phase is `unknown`; both `unknown` and `expanded`
+mark newly observed replies false. A mixed page containing any previously
+expanded floor is not an `initial` snapshot. The obsolete
+`expanded_root_indices` argument produces a diagnostic and forces `unknown`,
+even if a phase is also supplied. It never proves preview membership. The
+adapter does not automatically set `default_preview_complete` or
+`creator_scan_complete`. A single initial snapshot only proves the preview
+replies it actually contains, not completion of every floor in the discussion.
 
 The collector only reads rendered DOM and open shadow roots. It preserves full
 comment text, emoji labels, usernames/UIDs, source time labels, available comment
@@ -135,7 +159,10 @@ Wait for the real comment heading, then inspect root and reply continuation UI.
 
 For full mode, traverse every root and every reply page. Reconcile displayed
 total counts with captured comments; a discrepancy remains partial even after
-the end marker. For selected mode, capture the default replies before expansion.
+the end marker. Automatic `replies_complete` is limited to an explicit initial
+snapshot with a terminal root marker and no reply continuation controls;
+expanded or unknown snapshots need separately verified traversal evidence.
+For selected mode, capture the default replies before expansion.
 Mark them `is_default_preview: true`, then preserve them when collecting expanded
 pages. Use explicit semantic `selection` decisions on roots and expanded replies.
 Only meaningful floors with verified uploader participation are retained. A

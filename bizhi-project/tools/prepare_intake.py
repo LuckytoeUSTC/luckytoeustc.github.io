@@ -136,10 +136,19 @@ def convert(document, days=10):
             items.append(item)
         coverage = document.get("source_coverage", {}).get(key, {})
         boundary = bool(coverage.get("reached_boundary", False))
+        status = coverage.get("status", "complete" if boundary else "partial")
+        if status not in {"complete", "partial", "failed", "blocked"}:
+            raise ValueError("Source coverage status must be complete, partial, failed, or blocked")
+        if status == "complete" and not boundary:
+            raise ValueError("Complete source coverage needs an observed boundary")
+        if status in {"failed", "blocked"} and boundary:
+            raise ValueError("Failed or blocked source coverage cannot claim an observed boundary")
         notes = str(coverage.get("notes", "Metadata observed; full source-window coverage is not established."))
         source_missing = [entry for entry in unresolved if entry["source"] == source_id]
         if source_missing:
             boundary = False
+            if status == "complete":
+                status = "partial"
             notes += f" {len(source_missing)} card(s) need a permalink."
         run_prefix = "metadata" if purpose == "discovery" else purpose
         run_id = run_prefix + "-" + re.sub(r"[^0-9]", "", observed.isoformat())[:14] + "-" + key
@@ -150,7 +159,7 @@ def convert(document, days=10):
                 "collection_id": collection_id, "purpose": purpose,
                 "started_at": observed.isoformat(timespec="seconds"),
                 "finished_at": observed.isoformat(timespec="seconds"),
-                "status": "complete" if boundary else "partial",
+                "status": status,
                 "coverage": {"window_start": cutoff.isoformat(timespec="seconds"), "window_end": observed.isoformat(timespec="seconds"), "reached_boundary": boundary, "notes": notes},
             },
             "items": items,

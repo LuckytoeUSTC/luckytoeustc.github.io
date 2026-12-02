@@ -347,7 +347,7 @@ function renderTimeline() {
 function sanitizeHTML(input, base) {
   const parsed = new DOMParser().parseFromString(input, "text/html");
   const output = document.createElement("div");
-  const allowed = new Set(["P", "DIV", "SPAN", "BR", "HR", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "UL", "OL", "LI", "A", "STRONG", "B", "EM", "I", "U", "S", "DEL", "CODE", "PRE", "TABLE", "THEAD", "TBODY", "TFOOT", "TR", "TH", "TD", "FIGURE", "FIGCAPTION", "IMG", "SUB", "SUP", "DL", "DT", "DD", "DETAILS", "SUMMARY"]);
+  const allowed = new Set(["P", "DIV", "SPAN", "BR", "HR", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "UL", "OL", "LI", "A", "STRONG", "B", "EM", "I", "U", "S", "DEL", "CODE", "PRE", "TABLE", "CAPTION", "THEAD", "TBODY", "TFOOT", "TR", "TH", "TD", "FIGURE", "FIGCAPTION", "IMG", "SUB", "SUP", "DL", "DT", "DD", "DETAILS", "SUMMARY"]);
   const blocked = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "VIDEO", "AUDIO", "SOURCE", "FORM", "INPUT", "BUTTON", "TEXTAREA", "SELECT", "LINK", "META", "BASE", "SVG", "CANVAS", "NOSCRIPT"]);
   function copy(node, parent) {
     if (node.nodeType === Node.TEXT_NODE) { parent.append(document.createTextNode(node.textContent)); return; }
@@ -367,7 +367,7 @@ function sanitizeHTML(input, base) {
       clean.alt = node.getAttribute("alt") || "";
       clean.loading = "lazy";
       clean.referrerPolicy = "no-referrer";
-      if ((node.getAttribute("class") || "").includes("math")) clean.className = "formula";
+      if ((node.getAttribute("data-tex") || "").trim() || (node.getAttribute("class") || "").includes("math")) clean.className = "formula";
     }
     if (["TH", "TD"].includes(node.tagName)) {
       ["colspan", "rowspan"].forEach((attribute) => {
@@ -609,28 +609,31 @@ async function loadPublishedData() {
   }
 }
 
-$("#directory-tree").addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-platform]");
-  if (button) selectDirectory(button.dataset.platform, button.dataset.author || null);
-});
-$("#timeline-list").addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-item]");
-  if (button) openItem(button.dataset.item);
-});
-$("#reader-content").addEventListener("click", (event) => {
-  if (event.target.closest("#play-button")) launchPlayer();
-});
-$("#mode-switch").addEventListener("change", (event) => {
-  state.stream = event.target.checked;
-  render();
-  $("#timeline-list").scrollTop = 0;
-  $("#reader-pane").scrollTop = 0;
-});
-$("#clean-button")?.addEventListener("dblclick", cleanTide);
-$$('[data-back]').forEach((button) => button.addEventListener("click", () => updateView(button.dataset.back)));
-document.addEventListener("visibilitychange", refreshFooterWhileVisible);
-window.addEventListener("pageshow", refreshFooterWhileVisible);
-window.addEventListener("storage", handleCleanStorage);
-setInterval(refreshFooterWhileVisible, 30 * 1000);
+function startReader() {
+  $("#directory-tree").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-platform]");
+    if (button) selectDirectory(button.dataset.platform, button.dataset.author || null);
+  });
+  $("#timeline-list").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-item]");
+    if (button) openItem(button.dataset.item);
+  });
+  $("#reader-content").addEventListener("click", (event) => {
+    if (event.target.closest("#play-button")) launchPlayer();
+  });
+  $("#mode-switch").addEventListener("change", (event) => {
+    state.stream = event.target.checked;
+    render();
+    $("#timeline-list").scrollTop = 0;
+    $("#reader-pane").scrollTop = 0;
+  });
+  $("#clean-button")?.addEventListener("dblclick", cleanTide);
+  $$('[data-back]').forEach((button) => button.addEventListener("click", () => updateView(button.dataset.back)));
+  document.addEventListener("visibilitychange", refreshFooterWhileVisible);
+  window.addEventListener("pageshow", refreshFooterWhileVisible);
+  window.addEventListener("storage", handleCleanStorage);
+  setInterval(refreshFooterWhileVisible, 30 * 1000);
+  loadPublishedData();
+}
 
-loadPublishedData();
+startReader();

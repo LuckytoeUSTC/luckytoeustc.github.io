@@ -1,12 +1,27 @@
 (function collectBilibiliComments(options) {
   const expected = new URL(options.url);
   const current = new URL(location.href);
-  const identity = (url) => url.pathname.match(/BV[0-9A-Za-z]{10}/)?.[0]
-    || url.pathname.match(/(?:^\/|\/opus\/)(\d+)\/?$/)?.[1];
-  if (expected.protocol !== 'https:' || !identity(expected)
+  const identity = (url) => {
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+    if (url.hostname === 'www.bilibili.com') {
+      const video = url.pathname.match(/^\/video\/(BV[0-9A-Za-z]{10})\/?$/)?.[1];
+      if (video) return 'video:' + video;
+      const dynamic = url.pathname.match(/^\/opus\/(\d+)\/?$/)?.[1];
+      if (dynamic) return 'dynamic:' + dynamic;
+    }
+    if (url.hostname === 't.bilibili.com') {
+      const dynamic = url.pathname.match(/^\/(\d+)\/?$/)?.[1];
+      if (dynamic) return 'dynamic:' + dynamic;
+    }
+    return null;
+  };
+  if (!identity(expected)
       || identity(expected) !== identity(current)) {
     throw new Error('The rendered page does not match the requested item.');
   }
+  const legacyIndices = Object.prototype.hasOwnProperty.call(options, 'expanded_root_indices');
+  const previewPhase = !legacyIndices && ['initial', 'expanded'].includes(options.preview_phase)
+    ? options.preview_phase : 'unknown';
   const host = document.querySelector('bili-comments');
   const root = host?.shadowRoot;
   if (!root) return {url: options.url, error: 'The comment component has not loaded.'};
@@ -82,9 +97,8 @@
     const repliesRoot = shadow?.querySelector('bili-comment-replies-renderer')?.shadowRoot;
     const more = repliesRoot?.querySelector('#view-more');
     const moreText = visible(more) ? more.innerText.trim() : '';
-    const expanded = (options.expanded_root_indices || []).includes(index);
     top.replies = [...(repliesRoot?.querySelectorAll('bili-comment-reply-renderer') || [])]
-      .map((reply) => comment(reply, !expanded));
+      .map((reply) => comment(reply, previewPhase === 'initial'));
     threads.push(top);
     if (moreText) pending.push({root_index:index, text:moreText});
   }
@@ -96,7 +110,7 @@
   const terminal = /\u6ca1\u6709\u66f4\u591a\u8bc4\u8bba/.test(endText);
   const authorLink = document.querySelector('a.up-name');
   return {
-    adapter_version: 'bilibili-comments-dom-v2',
+    adapter_version: 'bilibili-comments-dom-v3',
     item_id: options.item_id,
     url: options.url,
     observed_at: new Date().toISOString(),
@@ -105,7 +119,7 @@
     acquisition: {
       root_scan_complete: terminal,
       replies_complete: terminal && !pending.length
-        && !options.expanded_root_indices?.length,
+        && previewPhase === 'initial',
       total_count: total,
       root_count: null,
       omitted_media: omittedMedia,
@@ -115,6 +129,8 @@
         + 'Expanded reply pages require separate traversal evidence.'
     },
     diagnostics: {
+      preview_phase: previewPhase,
+      warnings: legacyIndices ? ['Legacy root indices are ignored; capture an explicit initial preview before expansion.'] : [],
       loaded_root_count: threads.length,
       loaded_comment_count: threads.reduce((n, x) => n + 1 + x.replies.length, 0),
       pending_expansions: pending,

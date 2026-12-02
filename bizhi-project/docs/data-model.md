@@ -31,8 +31,11 @@ or filling its missing material does not make it new to Tide.
 One collection can contain several source runs. Browser observation batches share
 one `observed_at`; `prepare_intake.py` derives a common UTC collection ID and writes
 it to every explicitly observed source run. An omitted source key creates no run;
-an explicit empty source list records the observed empty/partial result according
-to its coverage evidence. A single-source follow-up cannot falsely update another
+an explicit empty source list records the observed result according to its
+coverage evidence. Optional `source_coverage.<source-key>.status` preserves an
+explicit `complete`, `partial`, `failed`, or `blocked` outcome; unknown values
+are rejected. Failure or blocked access must not be promoted to a partial check.
+A single-source follow-up cannot falsely update another
 source's last check or erase its missing-source marker. Optional input fields are `collection_id` and
 `purpose`. Purpose is one of:
 
@@ -67,8 +70,11 @@ sources and complete declared boundaries. An unfinished multi-source collection
 must not be described as a complete check.
 
 Layout changes, rebuilding, launching the reader, and recording a publication
-receipt do not create or clear a collection. `feed.updated_at` may change after a
-receipt; it is not the Tide boundary. New exports always include Tide, while the
+receipt do not create or clear a collection. New receipts do not change
+`state.updated_at` or `feed.updated_at`; receipt times belong to publication and
+delivery records. Historical receipt-influenced timestamps are retained as a
+fixed baseline rather than rewritten. `updated_at` is never the Tide boundary.
+New exports always include Tide, while the
 validator accepts older feed files without it for existing receipt compatibility.
 
 ### Browser-local Clean state
@@ -155,19 +161,41 @@ whose comments were complete at the previous observation. New replies need not
 change the original. This list does not mutate component status, replace missing
 work in `pending`, or require source collection during `launch`.
 
+### Plan modes and selected work
+
+`plan --mode feed` is the default. It includes discovery sources, saved pending
+work, and the recent requested-discussion refresh queue. `plan --mode seek`
+always has empty `sources` and `discussion_refresh` arrays: it does not schedule
+a new source-window check. Without item IDs, seek targets saved gaps. Repeated
+`--item-id` arguments select exact existing entries, including already-ready
+entries explicitly requested for another observation; unknown IDs are rejected.
+Item selection is available only in seek mode.
+
+The plan identifies `workflow` and `selected_item_ids`. Its `targets` describe
+the selected work with IDs, URLs, components, current status, comment/review
+policies, and source fingerprints where relevant. `pending` remains the missing
+work within that selection; a ready selected target need not appear in pending.
+Use the requested mode's result rather than running status, both plan modes,
+and a second discovery pass for every task. Launch consumes prepared state.
+
 ## Commands
 
-Run from the project directory:
+Run from the project directory with Python 3.11 or later. Choose the command for
+the requested operation; this list is not an unconditional sequence:
 
 ```sh
-python -m bizhiproof init
 python -m bizhiproof status --json
-python -m bizhiproof plan --days 10 --json
+python -m bizhiproof plan --mode feed --days 10 --json
+python -m bizhiproof plan --mode seek --item-id PLATFORM_CONTENT_ID --json
 python -m bizhiproof ingest /absolute/path/to/batch.json
-python -m bizhiproof validate
-python -m bizhiproof build
-python -m bizhiproof validate --public dist/data/feed.json
+python -m bizhiproof build --output dist
 ```
+
+Build performs canonical and public-payload validation. Its result includes
+`validation: {valid, items, public_payload_checked}` and `feed_sha256`, the SHA-256
+of the exact written feed bytes. Routine launch reuses this gate and digest.
+`validate` and `validate --public <feed.json>` remain available for independent
+diagnosis, rather than automatically repeating build's local checks.
 
 From another working directory, either put the package on the Python import path
 or use the wrapper:
@@ -176,9 +204,13 @@ or use the wrapper:
 python /absolute/project/scripts/bizhi.py --root /absolute/project plan --json
 ```
 
-`--root` is a global option and precedes the subcommand. `init` is nondestructive.
-The one-time sample migration is available as `init --legacy-manifest PATH`.
-No dependencies beyond Python 3.10 or later are required.
+`--root` is a global option and precedes the subcommand. The standard library is
+sufficient; there are no package-install steps in the routine workflow.
+
+For a new project only, `init` creates the initial store without replacing an
+existing one. The historical sample migration remains available as
+`init --legacy-manifest PATH`. Neither belongs in a routine follow-up against an
+existing repository snapshot.
 
 Building does not assert that the user has received anything. Only after a real
 deployment has succeeded and its public result has been checked, record the receipt:
@@ -191,6 +223,86 @@ The receipt updates canonical state and should be committed separately if the
 deployment already committed its input. Repeating the same receipt is idempotent.
 This command records the caller's verified observation; it does not check or
 perform a remote deployment itself.
+
+Acknowledgement compares the complete current public payload, including the
+exact item set, runs, sources, Tide, authors, selected discussions, and AI Reviews.
+Only `updated_at` is excluded from that logical comparison to accommodate old
+receipt-only timestamp drift. The envelopes must match in both directions;
+unexpected public envelope fields are also rejected. New receipts write publication/delivery timestamps
+without moving `state.updated_at`, source-check times, or discovery membership.
+The historical receipt `feed_sha256` uses its established normalized-JSON digest;
+use build's exact-byte `feed_sha256` to compare the deployed HTTP response.
+
+## Publication preparation
+
+`tools/publication_manifest.py` owns the file allowlist, hashing, delta plan, and
+exact content reads. It performs no network access, Git write, deployment, or
+delivery acknowledgement. Source files map to `bizhi-project/` and built files
+to `bizhi/`. All modes accept `--root`, `--output` (default `dist`), and
+`--receipt-only`. Use the same output directory as build, including custom
+directories. Output must stay inside the project and outside its source
+directories; symlinks are rejected. Published file contents must be ASCII.
+
+| Mode | Result |
+| --- | --- |
+| `full` (default) | The compatible full-inline `summary` and `tree_elements` output. |
+| `index` | `files` containing repository path, mode, type, Git blob SHA, and byte count; no file bodies. |
+| `plan` | A small summary, SHA-based `tree_elements`, distinct blobs to upload, and unselected obsolete candidates. |
+| `content` | One hash-checked file or ASCII byte slice from the same allowlist. |
+
+The Python `prepare(root, receipt_only=False, output="dist")` API remains
+compatible. New callers can use `prepare_index`, `prepare_plan`, and `read_content`
+from that module instead of copying its implementation.
+
+```sh
+python tools/publication_manifest.py --mode index --output dist
+python tools/publication_manifest.py --mode plan --output dist --base-tree /absolute/path/to/remote-tree.json
+python tools/publication_manifest.py --mode content --output dist --path bizhi/app.js --expect-sha BLOB_SHA --offset 0 --limit 16384
+```
+
+Plan requires a complete recursive Git tree snapshot in `--base-tree`. Preserve
+the observed tree `sha`, `tree` entries, and `truncated: false`; also record
+`recursive: true` from the actual recursive read. This marker is observation
+metadata, not permission to label a partial listing complete. The tree and blob
+SHAs must be observed 40-character Git object IDs. Each entry has `path`, `mode`,
+`type`, and `sha`. Keep the complete repository result, including unrelated paths;
+plan reuses blobs that already exist anywhere in that base tree. Truncated,
+nonrecursive, duplicate-path, malformed, and unknown-type inputs are rejected.
+
+Resolve the branch head and this tree from the same remote snapshot. Local files
+whose exact Git blob SHAs match that snapshot can be read and reused without
+fetching their contents again. Fetch missing or changed files and preserve
+unrelated local edits. A supplied head or local index alone does not prove remote
+freshness. Keep snapshots and upload checkpoints outside the published project.
+
+Plan's `blobs` contains only distinct new blob objects, each with `sha`, `bytes`,
+and the target `paths` sharing that content. Read any one listed path with content
+mode, verify every returned SHA, and upload the object once. Its SHA is the Git
+SHA-1 of `blob <byte-count>\0<exact-bytes>`, not the feed SHA-256. Confirm the
+connector's returned SHA before using the plan's SHA-based tree entries. Reuse
+confirmed uploads after interruptions. A `summary.noop` plan needs no new tree
+or commit; source/live verification and any outstanding receipt remain separate.
+
+Content requires `--path` and `--expect-sha`. It returns `offset`, `returned_bytes`,
+`next_offset`, `eof`, total `bytes`, and `content`. Offsets and limits count ASCII
+bytes; each read verifies the whole file before returning its slice. This detects
+files changed after planning, including changes between chunk reads. Concatenate
+ordered slices exactly before a normal blob upload; this is not a connector
+chunk-append API. No newline conversion or additional escaping may alter bytes.
+
+Obsolete owned blobs appear only as candidates. Add repeated `--delete-path`
+arguments to include exact deletions in the plan; paths must be existing blobs
+under the two project prefixes and absent from the current publication. Current
+files, missing paths, directories, submodules, and paths outside the prefixes
+cannot be deleted. Plan never infers deletion from an incomplete local checkout.
+It also refuses to replace a remote directory or submodule with a file.
+
+After uploading required blobs, create the tree on `base_tree_sha`, then commit
+and update the ref with the expected-head lease. Do not force. After verifying
+the deployed page, asset versions, and exact feed bytes, record acknowledgement
+and prepare a new plan with `--receipt-only` against the fresh remote tree. That
+mode includes only `bizhi-project/data/state.json`, lists no obsolete candidates,
+and prohibits deletion. It does not require a build directory to exist.
 
 ## Ingest envelope
 
@@ -222,6 +334,7 @@ perform a remote deployment itself.
         "url": "https://www.zhihu.com/people/GalAster"
       },
       "title": "The exact question title",
+      "observed_at": "2026-11-30T20:04:00+08:00",
       "published_at": "2026-11-30T12:00:00+08:00",
       "edited_at": null,
       "reuse": {"basis": "metadata_only", "source": ""}
@@ -235,6 +348,14 @@ URL from which that ID can be derived. The other fields are patches: omission is
 not deletion. Use exact question titles, source author IDs, and timezone-aware
 timestamps. Unknown publication or edit times remain null. An approximate relative
 time should not be promoted to an invented exact timestamp.
+
+Optional `items[].observed_at` records each source observation's actual time.
+Original and discussion normalizers retain it when combining observations into
+one intake run, so grouping an older observation with a newer one does not make
+the older content appear newly checked or allow it to overwrite a later source
+observation. Legacy patches without this field use the run's finish time.
+An explicit observation time cannot be later than `run.finished_at`.
+AI-only review patches do not advance source-observation timestamps.
 
 An explicit complete run requires both a window start and `reached_boundary: true`.
 Only complete runs advance the successful coverage boundary used by planning.
@@ -341,9 +462,10 @@ videos still use the official external player rather than downloaded files.
 Registry `scope` applies to every entry in `grants`. Each grant has an immutable
 `id`, the exact `reported_name`, `identity_status`, and either a resolved `author`
 object (`platform`, `id`, `name`, `url`) or null. Match a resolved grant by platform
-and author ID, never by display name alone. Six identities initially remain
-pending: resolve them from an observed canonical profile before applying their
-grants, retaining the same grant ID. Known identities retain original display
+and author ID, never by display name alone. Read each grant's current
+`identity_status` from the registry. Resolve a pending identity from an observed
+canonical profile before applying it, retaining the same grant ID.
+Known identities retain original display
 names; a reported Zhihu URL token need not equal its display name.
 
 The existing item-level `permission` basis needs no engine extension. For example,
@@ -412,7 +534,8 @@ separate `prepare_comments.py` helper for discussions, including DOM observation
 that lack a visible platform comment ID. Refreshing a body therefore cannot
 erase comment coverage or pretend that an excluded comment section was inspected.
 
-It groups patches by existing source into deterministic supplement runs. Runs stay
+It retains each observation's timestamp on its item patch and groups patches by
+existing source into deterministic supplement runs. Runs stay
 `partial` with no claimed discovery window; full body readiness is independent of
 source coverage. A body is ready only when `collapsed` is false, `omitted` is empty,
 and safe HTML contains text, or equivalent explicit dynamic completeness was
@@ -541,8 +664,8 @@ cannot import source edits, create entries, claim source-window coverage, advanc
 Tide, or change an item's actual `last_checked_at`. Source status and the footer
 ignore these runs when calculating the latest source check. Review generation
 time is recorded only as review/run metadata. Publication acknowledgement compares
-the exact current item projection, including selected comments and AI review, so
-a stale review or policy projection cannot receive a new delivery receipt.
+the full public projection described above, including selected comments and AI
+Review, so a stale review or policy projection cannot receive a new delivery receipt.
 `build` refuses to proceed when a complete available GalAster original has a
 required pending, stale, or blocked review. Its error identifies each item and
 directs the operator to the fingerprint-bound review helper and ordinary ingest.

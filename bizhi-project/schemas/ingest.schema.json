@@ -1026,6 +1026,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "observed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
           "platform": {
             "enum": [
               "bilibili",

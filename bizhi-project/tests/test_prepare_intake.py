@@ -3,10 +3,29 @@
 import unittest
 
 from bizhiproof.model import ingest_document, new_state
+from bizhiproof.collections import tide_view
+from bizhiproof.cli import DEFAULT_SOURCES
 from tools.prepare_intake import convert
 
 
 class RepostIntakeTests(unittest.TestCase):
+    def test_explicit_failed_or_blocked_checks_cannot_become_valid_empty_discoveries(self):
+        for status in ("failed", "blocked", "partial", "complete"):
+            with self.subTest(status=status):
+                document = {"observed_at": "2026-12-02T12:00:00+08:00", "bilibili": [],
+                            "source_coverage": {"bilibili": {"status": status, "reached_boundary": status == "complete", "notes": "Observed result."}}}
+                batches, _ = convert(document)
+                self.assertEqual(len(batches), 1)
+                batch = batches[0][1]
+                self.assertEqual(batch["run"]["status"], status)
+                self.assertEqual(batch["items"], [])
+                state, _ = ingest_document(new_state(), batch)
+                if status in {"failed", "blocked"}:
+                    self.assertEqual(tide_view(state, DEFAULT_SOURCES)["status"], status)
+        for coverage in ({"status": "unknown"}, {"status": "complete"}, {"status": "blocked", "reached_boundary": True}):
+            with self.subTest(coverage=coverage), self.assertRaises(ValueError):
+                convert({"observed_at": "2026-12-02T12:00:00+08:00", "bilibili": [], "source_coverage": {"bilibili": coverage}})
+
     def test_zhihu_comments_are_out_of_scope_without_claiming_they_were_checked(self):
         document = {
             "observed_at": "2026-11-30T20:00:00+08:00",

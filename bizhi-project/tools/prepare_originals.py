@@ -176,6 +176,7 @@ def prepare_patch(existing, observation, registry):
         edited_at = None
     patch = {key: deepcopy(existing[key]) for key in ("id", "platform", "kind", "source_id", "url", "author")}
     patch.update({
+        "observed_at": observed_at,
         "title": observation["title"],
         "published_at": published_at,
         "edited_at": edited_at,

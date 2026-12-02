@@ -7,8 +7,10 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "../web/app.js"), "utf8");
+const definitions = source.replace(/\nstartReader\(\);\s*$/, "\n");
+assert.notEqual(definitions, source, "The reader must expose an explicit startup boundary.");
 const context = vm.createContext({ URL, window: { location: { href: "https://example.test/bizhi/" } } });
-vm.runInContext(source.slice(0, source.indexOf('$("#directory-tree").addEventListener')), context);
+vm.runInContext(definitions, context);
 const view = vm.runInContext("({ renderDiscussion, renderAIReview, commentTime, officialEmbed, latestSourceCheckTime, formatDate, renderDirectory, activeItems, state })", context);
 
 function comment(id, name, replies = []) {

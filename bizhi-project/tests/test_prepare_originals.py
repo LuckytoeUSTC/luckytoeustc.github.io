@@ -9,6 +9,34 @@ from tools.prepare_originals import convert
 
 
 class OriginalPermissionTests(unittest.TestCase):
+    def test_mixed_original_observations_do_not_promote_an_old_snapshot_to_the_batch_end(self):
+        times = ["2026-11-30T10:00:00+00:00", "2026-11-30T11:00:00+00:00", "2026-11-30T12:00:00+00:00"]
+        author = {"id": "he-luo-wu", "name": "Example Creator", "url": "https://www.zhihu.com/people/he-luo-wu"}
+        sources = [{"id": "zhihu:he-luo-wu:answers", "platform": "zhihu", "url": author["url"] + "/answers", "kinds": ["answer"], "comment_scope": "not_requested"}]
+        records = [{"platform": "zhihu", "kind": "answer", "source_id": identity,
+                    "url": "https://www.zhihu.com/question/11/answer/" + identity,
+                    "author": author, "title": "Current source title", "published_at": times[0],
+                    "body": {"html": "<p>Current original.</p>"}, "images": [],
+                    "status": {"body": "ready", "images": "not_applicable"},
+                    "reuse": {"basis": "permission", "source": "Fixture creator grant"}}
+                   for identity in ("21", "22")]
+        state, _ = ingest_document(new_state(), {"items": records}, now=times[1], sources=sources)
+        registry = {"schema_version": 1, "basis": "permission", "scope": {"visibility": "public", "ownership": "creator_owned", "actions": ["copy"]},
+                    "grants": [{"id": "creator-test", "identity_status": "resolved", "author": {"platform": "zhihu", **author}}]}
+        observations = [{"url": item["url"], "author": author, "title": "Outdated title" if index == 0 else "Latest title",
+                         "published_at": item["published_at"], "edited_at": None, "collapsed": False, "omitted": [],
+                         "observed_at": times[0 if index == 0 else 2], "body": {"format": "html", "html": "<p>Observed replacement.</p>"}, "images": [], "references": []}
+                        for index, item in enumerate(records)]
+        batches, _ = convert(observations, state, registry, sources)
+        self.assertEqual(len(batches), 1)
+        self.assertEqual([item["observed_at"] for item in batches[0][1]["items"]], [times[0], times[2]])
+        updated, _ = ingest_document(state, batches[0][1], now=times[2], sources=sources)
+        self.assertEqual(updated["items"]["zhihu:answer:21"]["title"], "Current source title")
+        self.assertEqual(updated["items"]["zhihu:answer:21"]["body"]["text"], "Current original.")
+        self.assertEqual(updated["items"]["zhihu:answer:21"]["last_checked_at"], times[1])
+        self.assertEqual(updated["items"]["zhihu:answer:22"]["title"], "Latest title")
+        self.assertEqual(updated["items"]["zhihu:answer:22"]["last_checked_at"], times[2])
+
     def test_a_familiar_name_cannot_authorize_a_different_or_pending_account(self):
         author = {"id": "GalAster", "name": "Example Creator", "url": "https://www.zhihu.com/people/GalAster"}
         item = {

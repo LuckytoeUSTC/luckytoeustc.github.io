@@ -213,6 +213,25 @@ class DiscussionPolicyTests(unittest.TestCase):
         self.assertEqual(len(batches), 2)
 
 
+    def test_mixed_discussion_observations_retain_each_item_clock(self):
+        state = seed(original())
+        second = original()
+        second.update({"source_id": "BV1Bg1DzqET4", "url": "https://www.bilibili.com/video/BV1Bg1DzqET4/"})
+        state, _ = ingest_document(state, {"run": {"id": "second-item", "finished_at": T1}, "items": [second]}, now=T1, sources=DEFAULT_SOURCES)
+        state, _ = apply_comments(state, observation(state, [comment("900", text="A current comment.")]))
+        older = observation(state, [comment("900", text="An outdated comment.")])
+        older["observed_at"] = T1
+        newer = {**older, "item_id": "bilibili:video:BV1Bg1DzqET4", "url": second["url"], "observed_at": T3, "threads": [comment("901")]}
+        batches, _ = prepare_comments([older, newer], state, REGISTRY, DEFAULT_SOURCES)
+        self.assertEqual([entry["observed_at"] for entry in batches[0][1]["items"]], [T1, T3])
+        updated, _ = ingest_document(state, batches[0][1], now=T3, sources=DEFAULT_SOURCES)
+        first = updated["items"]["bilibili:video:BV1Tg1SzUEvK"]
+        self.assertEqual(first["comments"]["threads"][0]["text"], "A current comment.")
+        self.assertEqual(first["last_checked_at"], T2)
+        self.assertEqual(first["comments"]["acquisition"]["observed_at"], T2)
+        self.assertEqual(updated["items"][newer["item_id"]]["last_checked_at"], T3)
+
+
 class AIReviewTests(unittest.TestCase):
     def reviewed(self):
         state = seed(original(platform="zhihu"))
@@ -232,6 +251,31 @@ class AIReviewTests(unittest.TestCase):
         self.assertEqual(source["last_run_at"], T1)
         self.assertEqual(state["runs"][-1]["activity"], "ai_review")
         self.assertTrue(report["tide_unchanged"])
+
+    def test_changed_ai_review_is_publishable_without_receipt_timestamp_churn(self):
+        _, state, _ = self.reviewed()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            initialize(root)
+            atomic_json(root / "data/state.json", state)
+            build_site(root)
+            feed_path = root / "dist/data/feed.json"
+            first_receipt = mark_published(root, feed_path, "https://example.org/bizhi/")
+            state = load_json(root / "data/state.json")
+            changed = draft(state)
+            changed["critique"] = "A revised analysis tied to the same original."
+            batches, _ = prepare_reviews([changed], state, REGISTRY, DEFAULT_SOURCES, generated_at=T3)
+            updated, _ = ingest_document(state, batches[0][1], now=T3, sources=DEFAULT_SOURCES)
+            atomic_json(root / "data/state.json", updated)
+            build_site(root)
+            published_bytes = feed_path.read_bytes()
+            receipt = mark_published(root, feed_path, "https://example.org/bizhi/")
+            self.assertTrue(receipt["recorded"])
+            self.assertNotEqual(receipt["id"], first_receipt["id"])
+            build_site(root)
+            self.assertEqual(feed_path.read_bytes(), published_bytes)
+            self.assertEqual(load_json(root / "data/state.json")["updated_at"], T3)
+            self.assertEqual(updated["items"]["zhihu:answer:22"]["last_checked_at"], T1)
 
     def test_build_requires_review_only_when_the_requested_original_is_ready(self):
         state = seed(original(platform="zhihu"))

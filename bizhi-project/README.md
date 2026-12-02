@@ -110,12 +110,19 @@ Run from this project directory with Python 3.11 or newer:
 
 ```bash
 python3 -m bizhiproof status --json
-python3 -m bizhiproof plan --json
+python3 -m bizhiproof plan --mode feed --json
+python3 -m bizhiproof plan --mode seek --item-id PLATFORM_CONTENT_ID --json
 python3 -m bizhiproof ingest /absolute/path/to/intake.json
-python3 -m bizhiproof validate
-python3 -m bizhiproof build
-python3 -m bizhiproof validate --public dist/data/feed.json
+python3 -m bizhiproof build --output dist
 ```
+
+Choose the plan for the requested module; these are command examples, not a list
+to run for every request. Feed includes discovery and recent discussion rechecks.
+Seek targets saved gaps, or the explicitly selected IDs even when already ready,
+and includes no discovery sources or general discussion-refresh queue. Launch
+builds already prepared data. Build validates the canonical state and public
+payload and returns that result plus the exact feed SHA-256. The standalone
+`validate` and `validate --public <feed.json>` commands remain diagnostic tools.
 
 `browser-adapters/` contains separate read-only DOM collectors for list metadata
 and authorized originals. Run them through the supported browser API after
@@ -135,7 +142,7 @@ normalizers' preparation reports first; reports are not intake batches. Comment
 selection and collection completeness are independent. The AI review draft must
 include the fingerprint of the source revision that was analyzed. Plan/status
 show pending or stale reviews as well as requested discussion work.
-The separate `discussion_refresh` list is for `feed`: revisit requested creators'
+The separate `discussion_refresh` list is for `plan --mode feed`: revisit requested creators'
 recent discussions within the ten-day lookback even when the previous snapshot
 was complete, since replies can change without an original-body edit. It does
 not downgrade saved comments or require another source visit during `launch`.
@@ -151,8 +158,7 @@ actual boundary was observed. Canonical Tide membership is independent of readin
 or delivery status; edits and supplements do not create new entries. Clean only
 masks the browser-visible Tide and leaves that canonical membership intact.
 
-The public reader accepts user-provided or authorized original bodies. Its
-existing archive contains 21 Zhihu answers/articles and 20 Bilibili entries.
+The public reader accepts user-provided or authorized original bodies.
 Original-body supplements retain the same item IDs and acquisition batches;
 they do not count as newly discovered content.
 `config/creator-permissions.json` records the user's November 30, 2026 report of
@@ -167,7 +173,9 @@ See `docs/data-model.md` for the intake format, permission usage, and merge beha
 
 ## Publication
 
-Build `dist/`, then update only `bizhi-project/` (source) and `bizhi/` (built output)
+Read a single remote head and complete recursive tree first. Reuse local files
+whose Git blob SHAs match that snapshot, and fetch only missing or changed files.
+Build once, then update only `bizhi-project/` (source) and `bizhi/` (built output)
 in the host repository. GitHub Pages already publishes `main` from the repository
 root, so no additional hosted service, subscription, custom domain, or Actions
 schedule is required.
@@ -175,10 +183,25 @@ Build refuses a complete, available GalAster original whose required AI Review
 is pending, stale, or blocked, and lists the item IDs plus the review preparation
 command. Incomplete originals do not block publication of other ready material.
 
-`python3 tools/publication_manifest.py` produces the text-only tree entries for
-the GitHub connector. It confines writes to the two existing project prefixes.
-Use `--receipt-only` for the acknowledgement commit. The helper itself does not
-contact GitHub or publish anything.
+The existing manifest tool now provides small metadata and delta outputs:
+
+```bash
+python3 tools/publication_manifest.py --mode index --output dist
+python3 tools/publication_manifest.py --mode plan --output dist --base-tree /absolute/path/to/remote-tree.json
+```
+
+Index lists exact Git blob SHAs. Plan compares a complete recursive remote tree,
+deduplicates changed blobs, and produces small SHA-based tree entries. A no-op
+plan needs no upload or commit. Read planned bytes through content mode with
+`--path` and `--expect-sha`; optional `--offset`/`--limit` support exact transport
+chunks. Use the same `--output` as build, including a custom directory. Only
+explicit `--delete-path` arguments produce deletions; listed obsolete candidates
+are retained by default, and unrelated repository paths are preserved.
+
+The default full-inline output and Python prepare API remain compatible. Add
+`--receipt-only` for the acknowledgement plan against a newly read remote tree.
+The helper does not contact GitHub, publish, or acknowledge delivery. See
+`docs/data-model.md` for the snapshot shape, content interface, and recovery rules.
 
 After deployment is visibly verified, record the exact feed that was served:
 
@@ -188,5 +211,7 @@ python3 -m bizhiproof mark-published \
   --url https://luckytoeustc.github.io/bizhi/
 ```
 
-Persist the updated ledger with an expected-head commit. Keep authentication
+Persist the updated ledger with an expected-head commit. Acknowledgement compares
+the complete public payload and writes delivery/publication evidence without
+changing state.updated_at, source-check times, or Tide. Keep authentication
 credentials and temporary browser captures out of both published directories.

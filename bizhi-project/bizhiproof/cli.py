@@ -21,6 +21,7 @@ from .model import (
 )
 from .safety import ValidationError, reject_secrets, safe_url
 from .storage import StateLock, atomic_json, load_json
+from .layout import output_directory
 from .policies import DEFAULT_COMMENT_POLICY, DEFAULT_REVIEW_POLICY, apply_source_policies, comment_policy, review_policy, review_input_hash, review_original_ready
 
 
@@ -119,14 +120,22 @@ def status_report(state, sources):
     return {"schema_version": 1, "updated_at": state["updated_at"], "items": len(state["items"]), "runs": len(state["runs"]), "publications": len(state.get("publications", [])), "component_statuses": statuses, "ai_review_statuses": dict(reviews), "sources": source_statuses}
 
 
-def make_plan(state, sources, *, days=10, now=None):
+def make_plan(state, sources, *, days=10, now=None, mode="feed", item_ids=None):
     state = apply_source_policies(state, sources)
     if days < 1 or days > 365:
         raise ValidationError("Plan days must be between 1 and 365")
+    if mode not in {"feed", "seek"}:
+        raise ValidationError("Plan mode must be feed or seek")
+    selected = sorted(set(item_ids or []))
+    if selected and mode != "seek":
+        raise ValidationError("Item selection requires plan --mode seek")
+    unknown = set(selected) - set(state["items"])
+    if unknown:
+        raise ValidationError("Unknown item IDs: " + ", ".join(sorted(unknown)))
     current = time_value(now or utc_now())
     floor = current - timedelta(days=days)
     requests = []
-    for source in sources:
+    for source in sources if mode == "feed" else []:
         if not source.get("enabled", True):
             continue
         successful = [run for run in state["runs"] if run["source_id"] == source["id"] and run["status"] == "complete" and run.get("activity") != "ai_review"]
@@ -135,18 +144,30 @@ def make_plan(state, sources, *, days=10, now=None):
         if latest and latest["coverage"].get("window_end"):
             start = min(floor, time_value(latest["coverage"]["window_end"]) - timedelta(days=1))
         requests.append({**source, "window_start": start.isoformat(timespec="seconds"), "window_end": current.isoformat(timespec="seconds"), "requires_authenticated_browser": True, "instructions": "Check the canonical source and retain stable IDs. Record partial coverage if pagination or access stops early."})
-    pending = []
+    pending, targets = [], []
     for item in state["items"].values():
+        if selected and item["id"] not in selected:
+            continue
         incomplete = [key for key in COMPONENTS if item["status"][key] in {"missing", "partial", "blocked"}]
         review = review_policy(item, sources)
         if review and item.get("ai_review", {}).get("status") != "ready":
             incomplete.append("ai_review")
-        if not incomplete:
+        if not incomplete and not selected:
             continue
         restricted = [key for key in incomplete if key in PROTECTED and item["reuse"]["basis"] == "metadata_only"]
-        pending.append({"id": item["id"], "url": item["url"], "components": incomplete, "comment_policy": comment_policy(item, sources), "ai_review_policy": review, "source_body_hash": review_input_hash(item) if review else None, "ai_review_waits_for_body": bool(review and not review_original_ready(item)), "reuse_authorization_required_for_publication": restricted, "stale_components": item.get("stale_components", []), "prior_deliveries": deepcopy(item.get("deliveries", []))})
+        entry = {"id": item["id"], "url": item["url"], "components": incomplete,
+                 "status": deepcopy(item["status"]), "ai_review_status": item.get("ai_review", {}).get("status") if review else None,
+                 "comment_policy": comment_policy(item, sources), "ai_review_policy": review,
+                 "source_body_hash": review_input_hash(item) if review else None,
+                 "ai_review_waits_for_body": bool(review and not review_original_ready(item)),
+                 "reuse_authorization_required_for_publication": restricted,
+                 "stale_components": item.get("stale_components", []), "prior_deliveries": deepcopy(item.get("deliveries", []))}
+        if incomplete:
+            pending.append(entry)
+        if mode == "seek":
+            targets.append({key: deepcopy(value) for key, value in entry.items() if key != "prior_deliveries"})
     refresh = []
-    for item in state["items"].values():
+    for item in state["items"].values() if mode == "feed" else []:
         rule = comment_policy(item, sources)
         if not rule or rule["scope"] == "not_requested" or time_value(item["published_at"] or item["first_seen_at"]) < floor:
             continue
@@ -155,13 +176,15 @@ def make_plan(state, sources, *, days=10, now=None):
                         "last_comments_checked_at": item["comments"].get("acquisition", {}).get("observed_at"),
                         "reason": "Recheck recent requested discussions during feed; new replies need not change the original."})
     refresh.sort(key=lambda entry: entry["id"])
-    return {"schema_version": 1, "generated_at": current.isoformat(timespec="seconds"), "mode": "manual", "initial_window_days": days, "sources": requests, "pending": pending, "discussion_refresh": refresh, "known_item_ids": sorted(state["items"]), "notes": ["Discovery is not delivery. Summaries do not satisfy original-body requirements.", "No scraping, login, cookies, video downloading, or transcoding is performed by this CLI.", "Old edited items are updates, not new publications. Partial failures remain retryable.", "discussion_refresh is a feed recheck list, not missing data or a requirement to revisit sources during launch."]}
+    targets.sort(key=lambda entry: entry["id"])
+    result = {"schema_version": 1, "generated_at": current.isoformat(timespec="seconds"), "mode": "manual", "workflow": mode, "selected_item_ids": selected, "targets": targets, "initial_window_days": days, "sources": requests, "pending": pending, "discussion_refresh": refresh, "notes": ["Discovery is not delivery. Summaries do not satisfy original-body requirements.", "No scraping, login, cookies, video downloading, or transcoding is performed by this CLI.", "Old edited items are updates, not new publications. Partial failures remain retryable.", "discussion_refresh is a feed recheck list, not missing data or a requirement to revisit sources during launch."]}
+    if mode == "feed":
+        result["known_item_ids"] = sorted(state["items"])
+    return result
 
 
 def build_site(root, output="dist"):
-    destination = (root / output).resolve()
-    if not destination.is_relative_to(root) or destination == root or destination.relative_to(root).parts[0] in {"web", "data", "config", "scripts", "schemas", "bizhiproof", "tests", "docs", ".git"}:
-        raise ValidationError("Build output must be a separate directory inside the project")
+    destination = output_directory(root, output)
     state = read_state(root)
     sources = read_sources(root)
     ready_state = apply_source_policies(state, sources)
@@ -201,6 +224,7 @@ def build_site(root, output="dist"):
                 index_html = re.sub(pattern, lambda match: f"{match['prefix']}{match['quote']}{match['path']}?v={digest}{match['quote']}", index_html)
             index_path.write_text(index_html, encoding="utf-8")
         atomic_json(temporary / "data" / "feed.json", feed)
+        feed_sha256 = hashlib.sha256((temporary / "data" / "feed.json").read_bytes()).hexdigest()
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.exists():
             previous = root / (".bizhi-previous-" + uuid.uuid4().hex)
@@ -208,7 +232,9 @@ def build_site(root, output="dist"):
         temporary.rename(destination)
         if previous:
             shutil.rmtree(previous)
-        return {"output": str(destination), "feed": str(destination / "data" / "feed.json"), "items": len(feed["items"]), "has_index": (destination / "index.html").exists(), "publication_recorded": False}
+        return {"output": str(destination), "feed": str(destination / "data" / "feed.json"), "feed_sha256": feed_sha256,
+                "items": len(feed["items"]), "has_index": (destination / "index.html").exists(), "publication_recorded": False,
+                "validation": {"valid": True, "items": len(feed["items"]), "public_payload_checked": True}}
     except Exception:
         if previous and previous.exists() and not destination.exists():
             previous.rename(destination)
@@ -225,20 +251,20 @@ def mark_published(root, feed_path, site_url):
     publication_id = "publication-" + stable_hash(feed)[:20]
     with StateLock(root):
         state = read_state(root)
+        current = public_feed(state, read_sources(root))
+        if ({key: value for key, value in feed.items() if key != "updated_at"}
+                != {key: value for key, value in current.items() if key != "updated_at"}):
+            raise ValidationError("Published feed does not match current state; retain the older receipt separately")
         if any(entry["id"] == publication_id for entry in state.get("publications", [])):
             return {"id": publication_id, "recorded": False, "reason": "already_recorded"}
         now = utc_now()
-        current_items = {item["id"]: item for item in public_feed(state, read_sources(root))["items"]}
         for exported in feed["items"]:
-            item = state["items"].get(exported["id"])
-            if not item or current_items.get(exported["id"]) != exported:
-                raise ValidationError("Published feed does not match current state; retain the older receipt separately")
+            item = state["items"][exported["id"]]
             components = {key: value for key, value in exported["status"].items() if value in {"ready", "partial"}}
             if exported.get("ai_review", {}).get("status") == "ready":
                 components["ai_review"] = "ready"
             item["deliveries"].append({"id": publication_id, "at": now, "type": "public_site", "url": site_url, "version": exported["version"], "components": components})
         state.setdefault("publications", []).append({"id": publication_id, "at": now, "url": site_url, "feed_sha256": stable_hash(feed), "item_count": len(feed["items"])})
-        state["updated_at"] = now
         atomic_json(root / "data" / "state.json", state)
     return {"id": publication_id, "recorded": True, "item_count": len(feed["items"])}
 
@@ -254,6 +280,8 @@ def parser():
     plan = commands.add_parser("plan", help="Plan the next manual collection pass")
     plan.add_argument("--json", action="store_true")
     plan.add_argument("--days", type=int, default=10)
+    plan.add_argument("--mode", choices=("feed", "seek"), default="feed")
+    plan.add_argument("--item-id", action="append", default=[], help="Select an indexed item for seek; may be repeated")
     ingest = commands.add_parser("ingest", help="Merge an authorized JSON observation batch")
     ingest.add_argument("input", type=Path)
     ingest.add_argument("--run-id")
@@ -304,7 +332,7 @@ def main(argv=None):
             response = {"applied": state != before, "items": len(state["items"]), "collection_created": False}
         else:
             state, sources = read_state(root), read_sources(root)
-            response = status_report(state, sources) if args.command == "status" else make_plan(state, sources, days=args.days)
+            response = status_report(state, sources) if args.command == "status" else make_plan(state, sources, days=args.days, mode=args.mode, item_ids=args.item_id)
         print(json.dumps(response, ensure_ascii=True, indent=2))
         return 0
     except (ValidationError, OSError, KeyError, TypeError) as exc:

@@ -4,6 +4,10 @@
 
 Use this project for the owner's manual creator-following workflow. Read the latest
 remote state before every run. Never infer completion from chat memory.
+Resolve one remote head and its complete recursive tree. Local files whose Git
+blob SHAs match that snapshot can be reused; fetch missing or changed files only.
+Read the verified local instructions, configuration, and ledger without fetching
+unchanged large files again. Preserve unrelated local edits.
 
 - Repository: `LuckytoeUSTC/luckytoeustc.github.io`, branch `main`.
 - Project source prefix: `bizhi-project/`.
@@ -138,7 +142,8 @@ remote state before every run. Never infer completion from chat memory.
 The installed skill exposes `feed`, `status`, `seek`, and `launch`. Chinese
 conversation requests map naturally to those English module names. `feed` checks
 sources and updates the established reader; `status` is read-only; `seek` revisits
-selected missing material; `launch` builds, verifies, and publishes prepared data.
+saved gaps or explicitly selected entries, including ready entries requested for
+edit checks; `launch` builds, verifies, and publishes prepared data.
 The static website loads published data on startup and offers the local `Clean`
 action. It has no webpage Feed button or dedicated data-reload action. Source
 collection remains the chat `feed` module; the page does not execute ChatGPT or
@@ -146,13 +151,19 @@ collect from logged-in source sites.
 
 ## Repeatable modules
 
-1. `python3 -m bizhiproof status --json`: inspect source coverage and missing parts.
-2. `python3 -m bizhiproof plan --json`: plan incremental source checks. During
-   feed, check requested discussions in both pending and discussion_refresh; the
-   latter revisits recent ready discussions without changing their saved status.
-   Seek handles selected missing work. Launch does not repeat source collection.
-3. Use `browser-adapters/` only after verifying the live DOM still matches.
-4. `python3 tools/prepare_intake.py --input <observation.json> --output <directory>`:
+Use `python3 -m bizhiproof status --json` for a read-only status request. The
+acquisition and publication path is:
+
+1. `python3 -m bizhiproof plan --mode feed --json`: plan incremental source checks.
+   During feed, check requested discussions in both pending and discussion_refresh;
+   the latter revisits recent ready discussions without changing their saved status.
+   For seek, use `plan --mode seek` with optional repeated `--item-id`; only its
+   targets are work to perform, including explicitly selected ready entries.
+   Without IDs, seek targets saved gaps. It never includes discovery sources or
+   discussion_refresh. Launch starts at build and
+   does not repeat source collection.
+2. Use `browser-adapters/` only after verifying the live DOM still matches.
+3. `python3 tools/prepare_intake.py --input <observation.json> --output <directory>`:
    normalize the supported browser metadata export into per-source intake batches.
    For authorized original pages, use `tools/prepare_originals.py` with the same
    input/output arguments. The helper matches existing IDs and resolved creator
@@ -161,26 +172,36 @@ collect from logged-in source sites.
    `bilibili-comments.js` adapter only for requested creator UIDs, then normalize
    with `tools/prepare_comments.py`. Use `tools/prepare_ai_reviews.py` for reviews
    bound to the originals that were actually read. Both are reusable supplements
-   and must leave Tide unchanged.
-5. `python3 -m bizhiproof ingest <batch.json>`: merge observations atomically.
-6. `python3 -m bizhiproof validate`: validate canonical records.
-7. `python3 -m bizhiproof build`: produce `dist/`. Complete, readable GalAster
-   originals must have a current AI Review before this gate can pass.
-8. `python3 -m bizhiproof validate --public dist/data/feed.json`: verify publication.
-9. `python3 tools/publication_manifest.py` prepares reusable text-only tree entries.
-   Publish the source and generated output in one Git tree update based on the
-   latest parent tree. Use an expected-head lease and never force push.
-10. Verify the exact deployed page and feed. Then run `mark-published` and persist
-    the delivery receipt. Use `publication_manifest.py --receipt-only` for the
-    subsequent source-state commit. Keep acquisition separate from publication.
+   and must leave Tide unchanged. Preserve each patch's actual observed_at when
+   grouping observations; failed/blocked source coverage must remain so.
+4. `python3 -m bizhiproof ingest <batch.json>`: merge observations atomically.
+5. `python3 -m bizhiproof build --output dist`: validate and produce the reader.
+   Complete, readable GalAster originals must have a current AI Review before
+   this gate can pass. Reuse its validation result and exact feed_sha256;
+   routine launch does not repeat the same local validation.
+6. Use `tools/publication_manifest.py --mode plan --base-tree <snapshot.json>`
+   with the same `--output` directory. Upload only the plan's distinct blobs,
+   reading bytes with content mode and the expected SHA; reuse confirmed SHAs.
+   Skip an unchanged plan. Deletions require explicit --delete-path entries;
+   obsolete candidates alone are never deleted. Publish source and generated
+   output together using the plan's base tree and an expected-head lease.
+   Never force push. See docs/data-model.md for the manifest interface.
+7. Verify the exact deployed page, asset versions, and feed bytes. Then run
+   `mark-published` and persist the receipt with a fresh-head, receipt-only
+   manifest plan. The receipt does not change source timestamps, state.updated_at,
+   or Tide. Keep acquisition separate from publication.
 
 Do not rewrite the workflow or application for routine follow-ups. Change code only
 for an observed source change, a defect, or a newly requested capability.
 
 ## Validation
 
+Use `validate` and `validate --public <feed.json>` as standalone diagnostics when
+needed; build already checks canonical state and the public payload. After
+manifest changes, run `python3 -m unittest discover -s tests -p test_publication_manifest.py`.
 Run `python3 -m unittest discover -s tests` after state-engine changes and
-`node --check web/app.js` plus `node --test tests/test_review_rendering.js` after
+`node --check web/app.js` plus
+`node --test tests/test_review_rendering.js tests/test_clean.js` after
 reader JavaScript changes. Inspect the real deployed Reviews/AI Review sections
 and footer. Verify double-click Clean, an empty Tide with hidden zero-count
 authors, preserved Stream and mode, reload/reopen persistence, cross-tab updates,

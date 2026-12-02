@@ -137,7 +137,7 @@ def prepare_patch(item, observation, rule, registry):
         "selection_version": str(observation.get("selection_version", "semantic-v1")), "reuse": reuse,
     }, item["platform"], item["author"]["id"])
     patch = {key: deepcopy(item[key]) for key in ("id", "platform", "kind", "source_id", "url", "author")}
-    patch.update({"comments": comments, "reuse": reuse, "attempts": {"comments": {
+    patch.update({"observed_at": observed_at, "comments": comments, "reuse": reuse, "attempts": {"comments": {
         "at": observed_at, "status": "ready" if complete else "partial",
         "error": "" if complete else "Comment scope remains partial: " + json.dumps({"missing_times": missing_times, "decisions_pending": decisions_pending, "traversal": acquisition}, ensure_ascii=True),
     }}})

@@ -18,7 +18,6 @@ html, body { margin: 0; width: 100%; height: 100%; }
 body { background: var(--reader); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; }
 button { color: inherit; cursor: pointer; border: 0; background: transparent; -webkit-tap-highlight-color: transparent; }
-button:disabled { cursor: default; opacity: .45; }
 button:focus-visible, a:focus-visible { outline: 1px solid #a1a8b3; outline-offset: -2px; }
 a { color: #b6c7df; text-decoration: underline; text-underline-offset: 3px; }
 a:hover { color: #e0e8f4; }

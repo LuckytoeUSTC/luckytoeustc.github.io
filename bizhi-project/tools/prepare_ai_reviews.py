@@ -15,7 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from bizhiproof.collections import tide_view
-from bizhiproof.model import clean_ai_review, ingest_document, stable_hash, time_value, timestamp, utc_now, validate_state
+from bizhiproof.model import clean_ai_review, ingest_document, stable_hash, timestamp, utc_now, validate_state
 from bizhiproof.policies import apply_source_policies, review_input_hash, review_policy, source_for_item
 from bizhiproof.safety import ValidationError, reject_secrets
 from bizhiproof.storage import atomic_json, load_json

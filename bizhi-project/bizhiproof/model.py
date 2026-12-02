@@ -685,7 +685,9 @@ def ingest_document(state, document, now=None, sources=None):
         review_only = run_input.get("activity") == "ai_review"
         if review_only and (existing is None or set(raw) - {"id", "platform", "kind", "source_id", "url", "author", "ai_review"}):
             raise ValidationError("AI-only runs may supplement reviews of existing items, without source observations")
-        item_observed_at = existing["last_checked_at"] if review_only else observed_at
+        item_observed_at = existing["last_checked_at"] if review_only else timestamp(raw.get("observed_at", observed_at), nullable=False)
+        if not review_only and time_value(item_observed_at) > time_value(observed_at):
+            raise ValidationError("An item observation cannot follow its run finished_at")
         item, change = merge_item(existing, raw, item_observed_at)
         if sources is not None:
             apply_item_policy(item, sources)

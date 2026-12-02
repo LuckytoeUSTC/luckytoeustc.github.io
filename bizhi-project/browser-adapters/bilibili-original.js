@@ -1,6 +1,14 @@
 (function collectBilibiliOriginal(expectedUrl) {
-  const expected = String(expectedUrl || '').match(/BV[0-9A-Za-z]{10}/)?.[0];
-  const observed = location.pathname.match(/BV[0-9A-Za-z]{10}/)?.[0];
+  const videoId = (value) => {
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.hostname !== 'www.bilibili.com'
+          || url.username || url.password || url.port) return null;
+      return url.pathname.match(/^\/video\/(BV[0-9A-Za-z]{10})\/?$/)?.[1] || null;
+    } catch { return null; }
+  };
+  const expected = videoId(expectedUrl);
+  const observed = videoId(location.href);
   const heading = document.querySelector('#viewbox_report h1');
   if (!expected || expected !== observed || !heading) {
     return { url: expectedUrl, error: 'Expected video page is not rendered' };
@@ -22,7 +30,6 @@
     },
     published_display: info.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0] || null,
     body_text: body?.innerText ?? null,
-    body_html: body?.innerHTML ?? null,
     desc_control: description?.querySelector('.toggle-btn')?.innerText || '',
     desc_container_exists: !!description,
     desc_explicitly_empty: !!description && getComputedStyle(description).display === 'none'

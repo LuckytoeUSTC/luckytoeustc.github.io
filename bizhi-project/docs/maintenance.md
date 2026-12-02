@@ -249,3 +249,57 @@ control, causing an initialization error. The build now adds content-hash query
 versions to the generated JavaScript and CSS URLs. Changed assets receive new
 URLs while unchanged assets retain stable versions, preventing cached assets
 from an earlier release from being paired with the new HTML.
+
+## 2026-12-02: workflow and publication audit
+
+The audit found that the installed collection guidance still described the older
+creator-reply workflow, while the project already supported full and selected
+discussions plus required AI Reviews. Detailed reader and collection contracts
+belong to the project; skill guidance should route to those current contracts
+instead of maintaining another copy. Only one personal skill identity was found,
+with matching cloud and executor instructions. No unrelated skill or functional
+CLI wrapper was identified for deletion. At this audit snapshot, all 13 original
+creator identities were resolved; operational instructions now read the registry
+status rather than repeating a fixed pending/resolved count.
+
+Publication previously required manual per-run tree comparison and blob
+deduplication around a full-inline manifest. The existing manifest now owns index,
+plan, and hash-checked content modes while retaining its default full output and
+prepare API. A complete recursive base tree produces a small delta plan, distinct
+new blobs, and an explicit no-op result. Obsolete paths are candidates only;
+deletions require named owned blobs and preserve unrelated repository paths.
+Content can be read in exact ASCII byte slices with a whole-file SHA check on
+every read, allowing interrupted transport to resume without changing bytes.
+
+Build and manifest share the same output-directory contract and source inventory.
+The common --output argument now reaches the same assets throughout preparation;
+source paths, root files, and symlink paths cannot become build destinations.
+Verified local files can be reused against one remote head's blob SHAs instead of
+fetching unchanged large files again. Routine launch reuses build's existing
+validation and exact feed digest; standalone validation remains a diagnostic.
+
+Feed and seek now produce different work plans. Seek has no discovery sources
+or general discussion-refresh queue; explicit IDs remain targets even when ready.
+Individual source observation times survive grouped original/comment intake,
+and failed/blocked source outcomes remain distinguishable from partial checks.
+Publication acknowledgement checks the full public payload and records its own
+timestamps without advancing source time, state.updated_at, or Tide. Existing
+receipt-only timestamp history is retained rather than retrospectively rewritten.
+
+Discussion snapshots now distinguish an explicitly unexpanded initial preview
+from expanded or unknown states. Existing stable identity and merge rules retain
+the initial evidence across later captures. Reader sanitization preserves table
+captions and recognizes the canonical formula marker without copying unsafe
+attributes. Bilibili adapters use matching HTTPS host and full-path identities.
+Removed unused video-description HTML output, an obsolete disabled-button style,
+and an unused review-helper import. Retained compatibility required by five old
+runs, six legacy items, and four legacy comment aliases in this snapshot.
+
+The complete Python suite passed 73 tests and the JavaScript suite passed 23,
+including adapter-to-ingest preview preservation. An independent skill execution
+also produced both explicit-item and saved-gap seek plans without acquisition.
+Sixteen focused manifest regressions passed, covering compatible full output,
+known Git hashes, custom outputs, deduplication and reuse, no-op plans, explicit
+deletions, malformed base trees, symlinks, hash-checked chunk reconstruction,
+receipt-only plans, and actual CLI argument routing. Publication and live
+verification are separate stages; this audit record does not assert deployment.
