@@ -156,8 +156,12 @@ function nextBatch(feed, status = "partial", time = secondTime, identity = "roun
   return result;
 }
 
-async function openReader(feed, hub = storageHub(), failures = {}) {
+async function openReader(feed, hub = storageHub(), failures = {}, options = {}) {
   const elements = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => [`#${match[1]}`, new ElementStub()]));
+  if (options.legacyFooter) {
+    elements.delete("#clean-button");
+    elements.set("#feed-button", new ElementStub());
+  }
   const document = new EventTargetStub();
   document.hidden = false;
   document.querySelector = (selector) => elements.get(selector) ?? null;
@@ -221,6 +225,17 @@ test("Clean requires a double click and clears Tide across all filters while pre
   page.clean();
   assert.equal(page.hub.values.get(storageKey), saved);
   assert.equal(page.requests(), 1, "Clean and navigation must not refetch publication data");
+});
+
+test("cached older HTML without Clean does not block publication data initialization", async () => {
+  const page = await openReader(feedFixture(), storageHub(), {}, { legacyFooter: true });
+  assert.equal(page.elements.has("#clean-button"), false);
+  assert.deepEqual(page.activeIds(), ["bili-a", "bili-b", "zhihu-c"]);
+  assert.match(page.elements.get("#reader-content").innerHTML, /class="reader-article"/);
+  assert.equal(page.cleaned(), false);
+  page.elements.get("#feed-button").dispatch("click");
+  assert.equal(page.requests(), 1, "an obsolete footer must not restore a refresh action");
+  assert.equal(page.errors.length, 0);
 });
 
 test("Clean survives reopening, supplements, AI review, publication changes, and same-batch retries", async () => {

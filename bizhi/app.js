@@ -626,7 +626,7 @@ $("#mode-switch").addEventListener("change", (event) => {
   $("#timeline-list").scrollTop = 0;
   $("#reader-pane").scrollTop = 0;
 });
-$("#clean-button").addEventListener("dblclick", cleanTide);
+$("#clean-button")?.addEventListener("dblclick", cleanTide);
 $$('[data-back]').forEach((button) => button.addEventListener("click", () => updateView(button.dataset.back)));
 document.addEventListener("visibilitychange", refreshFooterWhileVisible);
 window.addEventListener("pageshow", refreshFooterWhileVisible);

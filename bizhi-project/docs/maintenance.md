@@ -240,3 +240,12 @@ reloading the page loads the latest publication; no extra fetch control remains.
 The reader contract and data-model documentation distinguish this local display
 state from durable collection evidence. Historical mentions above identify the
 former reload control so they cannot be mistaken for the current interaction.
+
+## 2026-12-02: content-versioned reader assets
+
+Live verification found new Clean markup loading cached JavaScript from the
+previous release. That script still attached a listener to the removed reload
+control, causing an initialization error. The build now adds content-hash query
+versions to the generated JavaScript and CSS URLs. Changed assets receive new
+URLs while unchanged assets retain stable versions, preventing cached assets
+from an earlier release from being paired with the new HTML.

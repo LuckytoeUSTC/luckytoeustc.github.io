@@ -6,6 +6,7 @@ import argparse
 from collections import Counter
 from copy import deepcopy
 from datetime import timedelta
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -188,6 +189,17 @@ def build_site(root, output="dist"):
                 elif source.is_file():
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(source, target)
+        index_path = temporary / "index.html"
+        if index_path.is_file():
+            index_html = index_path.read_text(encoding="utf-8")
+            for name in ("app.js", "styles.css"):
+                asset = temporary / name
+                if not asset.is_file():
+                    continue
+                digest = hashlib.sha256(asset.read_bytes()).hexdigest()
+                pattern = rf"(?P<prefix>\b(?:src|href)\s*=\s*)(?P<quote>[\"'])(?P<path>\./{re.escape(name)})(?:\?[^\"']*)?(?P=quote)"
+                index_html = re.sub(pattern, lambda match: f"{match['prefix']}{match['quote']}{match['path']}?v={digest}{match['quote']}", index_html)
+            index_path.write_text(index_html, encoding="utf-8")
         atomic_json(temporary / "data" / "feed.json", feed)
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.exists():
