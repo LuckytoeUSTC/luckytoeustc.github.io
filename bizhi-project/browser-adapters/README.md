@@ -64,21 +64,19 @@ evaluating the stored expression alone returns a function rather than collecting
 the page. Do not interpolate an unescaped URL into JavaScript source.
 
 The adapter reads the original video description, exact displayed publication
-time, author UID, description images, and the currently rendered creator-involved
-comments through the DOM and open shadow roots. It does not fetch hidden APIs,
-read application internals, download video files, or establish full discussion
-coverage. Preserve an explicit empty-description observation instead of inventing
+time, author UID, and description images. It deliberately does not inspect any
+comment section. Use the separate discussion collector only when the current
+per-author policy requests it. It does not fetch hidden APIs, read application
+internals, or download video files. Preserve an explicit empty-description observation instead of inventing
 replacement text. Collection must distinguish an initial loading placeholder from
 a loaded page whose description container is explicitly hidden and empty.
 
-Creator permission covers only the creator's own text. Do not import unrelated
-commenters' original text under that grant. The current collector may retain a
-short parent-context excerpt in scratch; durable pending evidence must contain
-only permitted creator-owned text. A missing real platform comment ID remains
-null. `data/pending-comment-evidence.json` keeps separately identified content
-evidence with its grant and partial-coverage provenance; its derived evidence IDs
-are not Bilibili comment IDs. Do not mark unexpanded discussions complete merely
-to display them in the reader.
+Creator-body grants cover only their stated scope. Separate December 2 grants
+permit all commenters in exactly five creators' discussions; match that grant
+and the configured full/selected mode before using the discussion collector.
+Historical `data/pending-comment-evidence.json` is evidence of the older partial
+capture, not proof of current discussion completeness. New full observations
+replace matching partial material through the regular merge/history path.
 
 ## Authorized Bilibili dynamic originals
 
@@ -109,5 +107,68 @@ publication timestamps instead of replacing them with the minute-only label,
 checks the current registry, and prepares a supplement without collecting or
 publishing. The inspected self-repost required manual assembly of its own text,
 its creator-owned quoted original, references, and `related_item_id`. No universal
-self-repost selector was established; do not fabricate one. Discussion text without
-stable source comment IDs stays outside canonical threads and coverage stays partial.
+self-repost selector was established; do not fabricate one.
+
+## Authorized discussions
+
+Check `comment_policy` by exact creator UID before opening comments. Do not scan
+the other creators. Reuse `bilibili-comments.js` on an inspected video or Opus page:
+
+```js
+const observation = await tab.playwright.evaluate(
+  source + "(" + JSON.stringify({url: canonicalUrl, item_id: stableItemId}) + ")"
+);
+```
+
+The collector only reads rendered DOM and open shadow roots. It preserves full
+comment text, emoji labels, usernames/UIDs, source time labels, available comment
+IDs, and loaded replies. When no source ID is exposed, leave it null: the
+normalizer derives a clearly labelled `dom-sha256` identity and reuses a unique
+prior observation by author/content/floor context. Never fabricate a platform
+rpid. Preserve displayed time precision instead of making up seconds.
+
+Before any video inspection, confirm actual playback is paused. Disable the
+ordinary automatic-start control when available, and recheck after navigation.
+The observed comments load when their section enters view: moving roughly one
+viewport is usually enough. Jumping two viewports can skip the loading trigger.
+Wait for the real comment heading, then inspect root and reply continuation UI.
+
+For full mode, traverse every root and every reply page. Reconcile displayed
+total counts with captured comments; a discrepancy remains partial even after
+the end marker. For selected mode, capture the default replies before expansion.
+Mark them `is_default_preview: true`, then preserve them when collecting expanded
+pages. Use explicit semantic `selection` decisions on roots and expanded replies.
+Only meaningful floors with verified uploader participation are retained. A
+root-list terminal marker does not prove that uploader replies hidden in unopened
+branches were checked: record `creator_scan_complete` separately. Also record
+`default_preview_complete`, `root_scan_complete`, and `replies_complete` honestly.
+
+The collector retains non-emoji comment attachments from the observed picture
+renderer and rich-text images in node `images`. It keeps the actual displayed
+URL, including any resize suffix, without guessing an original URL. Missing URLs,
+unresolved picture containers, and unsupported audio/video are recorded as an
+`acquisition.omitted_media` list. Inspect such entries in the ordinary source UI;
+a nonempty list forces partial coverage. Never call a text-only copy complete
+when source media is missing.
+
+Prepare the observed batch with `tools/prepare_comments.py`, inspect its report,
+and ingest the generated source batch. Raw observations and browser diagnostics
+stay outside published directories. Supplement runs do not alter Tide or prove
+coverage of the following feed's ten-day discovery window.
+
+## GalAster interpretation
+
+After a complete original is acquired, inspect plan/status for its review task.
+Read the actual full body and relevant images/references, then write the main
+claim, its reasoning, and concrete strengths/limits in `summary`, `interpretation`,
+and `critique`. Attribute unverified claims to the author. Use checked primary
+references when adding technical or factual corrections. Keep AI output separate
+from source text and do not treat a title or preview as the complete original.
+
+Bind the draft to `bizhiproof.policies.review_input_hash(item)` for the exact
+revision that was read. `tools/prepare_ai_reviews.py` validates this fingerprint
+and prepares an AI-only supplement. It does not invoke a model, browse, or mark a
+source check. Reuse a current review for an unchanged fingerprint; changed source
+text, title/question, images, or references require a fresh review. Check the
+review queue before launch and do not silently omit a required review for an
+available complete original.

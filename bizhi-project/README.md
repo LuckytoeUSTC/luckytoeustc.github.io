@@ -19,14 +19,17 @@ Only the `B` and `Z` letter tiles are retained as navigation icons.
 
 The footer spans the first two panes. Its switch defaults to `Tide`, the latest
 collection batch's newly discovered items. Switching to `Stream` displays the
-entire archive. Counts follow the selected mode. A subtly outlined text-only
+entire archive. Counts follow the selected mode; authors with zero items in that
+mode are hidden, while the internal author inventory is preserved. A subtly outlined text-only
 `Feed` button reloads published data. The latest observed source-check time is
-shown as a small solid freshness dot, `Last update: `, English elapsed time, and
-a full Beijing timestamp including seconds. The dot cools continuously from the
+shown as a solid freshness dot, `Last update: `, English elapsed time, and
+a Beijing month-day/time including seconds, without the year. The dot is 19px
+within the existing 19.6px text line, so it does not enlarge the line. It cools continuously from the
 supplied warm color to its blue-gray endpoint over 30 days, without a glow.
 Elapsed labels use whole minutes, hours, days, and weeks; at 30 days they become
 exactly `more than 1 month`. Future times count as `just now`. No update indicator
-appears without a valid acquisition/check time. Publication receipts are excluded.
+appears without a valid acquisition/check time. Publication receipts and AI-only
+review activity are excluded.
 Original supplements update that time without changing Tide membership.
 
 A footer-only refresh runs every 30 seconds while the page is visible and runs
@@ -40,7 +43,19 @@ unavailable body region displays only `Unaccessible`. The backend continues to
 retain truthful coverage and completeness records.
 
 Supplied or permitted original text, images, references, questions, and relevant
-uploader discussion threads use the reading pane. Official Bilibili players load
+discussion threads use the reading pane. Discussions follow the original content
+under a centered `Reviews` divider. Full-discussion creators retain every observed
+comment; selected-discussion creators show meaningful uploader-participating floors
+with their default preview replies. Names, source times, images, and reply context
+remain visible. No comments are collected for unrequested creators.
+
+GalAster originals receive a separate `AI Review` section with a main-idea summary,
+interpretation, and critical evaluation. Each review is tied to the original
+revision and its images/references; changed originals enqueue a new review and
+hide outdated analysis. The review workflow is part of each manual acquisition,
+not a background API service.
+
+Official Bilibili players load
 on demand with autoplay and danmaku requested off. The provider's actual danmaku
 control must be checked separately; the current live test did not honor the
 requested setting. There is no video download branch.
@@ -85,6 +100,23 @@ or hidden application state. `tools/prepare_intake.py` normalizes discovery data
 `tools/prepare_originals.py` prepares supplements from verified original pages.
 See `browser-adapters/README.md` before choosing a collector.
 
+```bash
+python3 -m bizhiproof apply-policies
+python3 tools/prepare_comments.py --input /absolute/path/to/comments.json --output /absolute/path/to/comment-intake
+python3 tools/prepare_ai_reviews.py --input /absolute/path/to/reviews.json --output /absolute/path/to/review-intake
+```
+
+Ingest each generated source batch using the regular ingest command. Inspect the
+normalizers' preparation reports first; reports are not intake batches. Comment
+selection and collection completeness are independent. The AI review draft must
+include the fingerprint of the source revision that was analyzed. Plan/status
+show pending or stale reviews as well as requested discussion work.
+The separate `discussion_refresh` list is for `feed`: revisit requested creators'
+recent discussions within the ten-day lookback even when the previous snapshot
+was complete, since replies can change without an original-body edit. It does
+not downgrade saved comments or require another source visit during `launch`.
+Omitted comment media is retained as acquisition evidence and keeps coverage partial.
+
 ## Record meaning
 
 `metadata`, `body`, `images`, `comments`, and `video` have independent states.
@@ -103,6 +135,9 @@ creator grants for copying public creator-owned content for personal reading.
 Match verified creator identities and cite the grant on each authorized import;
 pending identities and third-party content are not automatically covered. These
 grants do not change the following scope or the external-player video policy.
+The December 2 supplemental grants cover all comments under five specific
+creators and AI interpretation of GalAster. The exact resolved IDs, grant scopes,
+and per-author collection modes are stored in the same registry and sources.
 See `docs/data-model.md` for the intake format, permission usage, and merge behavior.
 
 ## Publication
@@ -111,6 +146,9 @@ Build `dist/`, then update only `bizhi-project/` (source) and `bizhi/` (built ou
 in the host repository. GitHub Pages already publishes `main` from the repository
 root, so no additional hosted service, subscription, custom domain, or Actions
 schedule is required.
+Build refuses a complete, available GalAster original whose required AI Review
+is pending, stale, or blocked, and lists the item IDs plus the review preparation
+command. Incomplete originals do not block publication of other ready material.
 
 `python3 tools/publication_manifest.py` produces the text-only tree entries for
 the GitHub connector. It confines writes to the two existing project prefixes.

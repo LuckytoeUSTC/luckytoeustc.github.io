@@ -12,6 +12,7 @@ from urllib.parse import urlencode, urlsplit
 
 from .collections import author_directory, discovered_ids_for_run, run_collection_id, run_purpose, tide_view, validate_collection_run, validate_tide
 from .safety import ValidationError, reject_secrets, safe_url, sanitize_html
+from .policies import COMMENT_SCOPES, apply_item_policy, apply_source_policies, review_input_hash, review_original_ready, selected_threads
 
 
 SCHEMA_VERSION = 1
@@ -26,6 +27,7 @@ PUBLIC_KEYS = (
     "published_at", "edited_at", "first_seen_at", "last_checked_at", "version",
     "content_hash", "status", "body", "images", "references", "video", "comments",
     "reuse", "change_kind", "title_basis", "stale_components", "related_item_id",
+    "ai_review",
 )
 
 
@@ -181,45 +183,209 @@ def clean_comments(raw, platform, uploader_id):
     if not isinstance(raw.get("threads", []), list):
         raise ValidationError("Comment threads must be an array")
 
-    def node(entry, depth=0):
-        if depth > 12:
+    scope = raw.get("scope")
+    if scope is not None and scope not in COMMENT_SCOPES:
+        raise ValidationError("Invalid comment collection scope")
+    seen = set()
+
+    def node(entry, depth=0, parent_id=None, root_id=None):
+        if depth > 64:
             raise ValidationError("Comment nesting exceeds the supported depth")
         if not isinstance(entry, dict) or not str(entry.get("id", "")):
             raise ValidationError("Every comment requires a stable ID")
         author = clean_author(entry.get("author", {}), platform, comment=True)
         if author["is_up"] and (not uploader_id or author["id"] != uploader_id):
             raise ValidationError("Uploader comment identity must match the item's author ID")
+        author["is_up"] = bool(uploader_id and author["id"] == uploader_id)
+        identity = str(entry["id"])
+        if identity in seen:
+            raise ValidationError("Duplicate comment ID in one observation")
+        seen.add(identity)
         text = entry.get("text", "")
-        if not isinstance(text, str) or not text.strip():
-            raise ValidationError("Comment text cannot be empty")
-        return {
-            "id": str(entry["id"]), "author": author, "text": text,
+        images = clean_images(entry.get("images", []))
+        if not isinstance(text, str) or (not text.strip() and not images):
+            raise ValidationError("Comment content needs text or observed images")
+        result = {
+            "id": identity, "author": author, "text": text,
             "created_at": timestamp(entry.get("created_at")),
-            "replies": [node(reply, depth + 1) for reply in entry.get("replies", [])],
+            "replies": [node(reply, depth + 1, identity, root_id or identity) for reply in entry.get("replies", [])],
         }
+        if "images" in entry:
+            result["images"] = images
+        for key in ("created_display", "reply_to_id", "reply_to_name", "id_kind"):
+            if key in entry:
+                if not isinstance(entry[key], str):
+                    raise ValidationError("Comment display metadata must be strings")
+                result[key] = entry[key]
+        if "aliases" in entry:
+            if not isinstance(entry["aliases"], list) or any(not isinstance(value, str) or not value for value in entry["aliases"]):
+                raise ValidationError("Comment aliases must be nonempty record identifiers")
+            result["aliases"] = sorted(set(entry["aliases"]) - {identity})
+        if scope is not None or "parent_id" in entry or "root_id" in entry:
+            if entry.get("parent_id") not in (None, "", parent_id):
+                raise ValidationError("Comment parent_id disagrees with its tree position")
+            if entry.get("root_id") not in (None, "", root_id or identity):
+                raise ValidationError("Comment root_id disagrees with its tree position")
+            result["parent_id"] = parent_id
+            result["root_id"] = root_id or identity
+        for key in ("is_default_preview",):
+            if key in entry:
+                if not isinstance(entry[key], bool):
+                    raise ValidationError("Default preview evidence must be boolean")
+                result[key] = entry[key]
+        if "selection" in entry:
+            selection = entry["selection"]
+            if not isinstance(selection, dict) or not isinstance(selection.get("include"), bool) or not isinstance(selection.get("reason"), str) or not selection["reason"].strip():
+                raise ValidationError("Comment selection requires a decision and substantive reason")
+            result["selection"] = {"include": selection["include"], "reason": selection["reason"]}
+        if "likes" in entry:
+            if not isinstance(entry["likes"], int) or isinstance(entry["likes"], bool) or entry["likes"] < 0:
+                raise ValidationError("Comment likes must be a nonnegative observed integer")
+            result["likes"] = entry["likes"]
+        return result
 
     threads = [node(entry) for entry in raw.get("threads", [])]
 
     def involves_uploader(entry):
         return entry["author"]["is_up"] or any(involves_uploader(reply) for reply in entry["replies"])
 
-    if any(not involves_uploader(thread) for thread in threads):
+    if scope not in {"full", "not_requested", "uploader_selected"} and any(not involves_uploader(thread) for thread in threads):
         raise ValidationError("Saved discussion threads must involve the uploader")
-    return {"threads": threads, "coverage": raw.get("coverage", "not_checked")}
+    if scope == "uploader_selected":
+        for thread in threads:
+            if thread.get("selection", {}).get("include") and not involves_uploader(thread):
+                raise ValidationError("Selected discussion threads must involve the verified uploader")
+    result = {"threads": threads, "coverage": raw.get("coverage", "not_checked")}
+    for key in ("scope", "policy_version", "selection_version", "previous_scope", "previous_coverage"):
+        if key in raw:
+            result[key] = str(raw[key])
+    if "reuse" in raw:
+        reuse = raw["reuse"]
+        if not isinstance(reuse, dict) or reuse.get("basis") != "permission" or not reuse.get("source"):
+            raise ValidationError("Comment grant must record its permission source")
+        result["reuse"] = {"basis": "permission", "source": str(reuse["source"])}
+    if "archive" in raw:
+        if not isinstance(raw["archive"], list):
+            raise ValidationError("Comment archive must be an array")
+        result["archive"] = []
+        for snapshot in raw["archive"]:
+            archived = clean_comments({"threads": snapshot.get("threads", []), "scope": "full", "coverage": "partial"}, platform, uploader_id)
+            result["archive"].append({"observed_at": timestamp(snapshot.get("observed_at")), "threads": archived["threads"]})
+    if "acquisition" in raw:
+        evidence = raw["acquisition"]
+        if not isinstance(evidence, dict):
+            raise ValidationError("Comment acquisition evidence must be an object")
+        clean = {}
+        for key in ("root_scan_complete", "replies_complete", "creator_scan_complete", "default_preview_complete"):
+            if key in evidence:
+                if not isinstance(evidence[key], bool):
+                    raise ValidationError("Comment completion evidence must be boolean")
+                clean[key] = evidence[key]
+        for key in ("total_count", "root_count", "observed_count"):
+            value = evidence.get(key)
+            if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
+                raise ValidationError("Comment counts must be observed nonnegative integers")
+            if key in evidence:
+                clean[key] = value
+        for key in ("continuation", "notes", "sort_order"):
+            if key in evidence:
+                if not isinstance(evidence[key], str):
+                    raise ValidationError("Comment traversal details must be strings")
+                clean[key] = evidence[key]
+        if evidence.get("observed_at"):
+            clean["observed_at"] = timestamp(evidence["observed_at"], nullable=False)
+        if "omitted_media" in evidence:
+            omitted = evidence["omitted_media"]
+            if not isinstance(omitted, list) or any(not isinstance(entry, (str, dict)) for entry in omitted):
+                raise ValidationError("Omitted comment media must be a list of observed descriptions or objects")
+            clean["omitted_media"] = deepcopy(omitted)
+        result["acquisition"] = clean
+    if scope in {"full", "uploader_selected"} and result["coverage"] == "complete":
+        evidence = result.get("acquisition", {})
+        if evidence.get("omitted_media"):
+            raise ValidationError("Comments with omitted source media cannot be complete")
+        if evidence.get("root_scan_complete") is not True:
+            raise ValidationError("Complete comments require the full root scan")
+        if scope == "full" and evidence.get("replies_complete") is not True:
+            raise ValidationError("Full comments require every reply page")
+        if scope == "uploader_selected" and (evidence.get("creator_scan_complete") is not True or evidence.get("default_preview_complete") is not True):
+            raise ValidationError("Complete selected coverage requires verified creator participation scanning and captured default previews")
+        if scope == "full" and evidence.get("total_count") is not None and evidence["total_count"] != len(seen):
+            raise ValidationError("Observed comment count does not match the full source total")
+        if scope == "uploader_selected" and any("selection" not in thread for thread in threads):
+            raise ValidationError("A complete selected view requires a decision for every observed root")
+    return result
 
 
 def merge_threads(old, incoming):
-    result = deepcopy(old)
-    by_id = {entry["id"]: entry for entry in result}
-    for entry in incoming:
-        if entry["id"] not in by_id:
-            result.append(deepcopy(entry))
-            by_id[entry["id"]] = result[-1]
+    records, parents = {}, {}
+    aliases = {alias: entry["id"] for entry in walk_comments(incoming) for alias in entry.get("aliases", [])}
+
+    def collect(entries, parent=None):
+        for entry in entries:
+            identity = aliases.get(entry["id"], entry["id"])
+            parent = aliases.get(parent, parent)
+            previous = records.get(identity, {})
+            value = {key: deepcopy(value) for key, value in entry.items() if key != "replies"}
+            value["id"] = identity
+            for key in ("created_at", "created_display", "reply_to_id", "reply_to_name"):
+                if not value.get(key) and previous.get(key):
+                    value[key] = previous[key]
+            if previous.get("is_default_preview"):
+                value["is_default_preview"] = True
+            if not value.get("images") and previous.get("images"):
+                value["images"] = deepcopy(previous["images"])
+            records[identity] = {**previous, **value, "replies": []}
+            parents[identity] = parent
+            collect(entry["replies"], identity)
+
+    collect(old)
+    collect(incoming)
+    result = []
+    for identity, entry in records.items():
+        parent = parents[identity]
+        seen = {identity}
+        ancestor = parent
+        while ancestor is not None:
+            if ancestor in seen or ancestor not in records:
+                raise ValidationError("Comment merge introduced an invalid reply relationship")
+            seen.add(ancestor)
+            ancestor = parents[ancestor]
+        if "parent_id" in entry:
+            entry["parent_id"] = parent
+            entry["root_id"] = next(value for value in seen if parents[value] is None)
+        if parent is None:
+            result.append(entry)
         else:
-            target = by_id[entry["id"]]
-            replies = merge_threads(target["replies"], entry["replies"])
-            target.update(deepcopy(entry))
-            target["replies"] = replies
+            records[parent]["replies"].append(entry)
+    return result
+
+
+def clean_ai_review(raw, item):
+    if not isinstance(raw, dict) or raw.get("status") not in {"pending", "ready", "stale", "blocked"}:
+        raise ValidationError("Invalid AI review status")
+    if item["platform"] != "zhihu" or item["author"]["id"] != "GalAster":
+        raise ValidationError("AI review is requested only for GalAster")
+    result = {"status": raw["status"]}
+    for key in ("source_body_hash", "generation_version", "required_generation_version", "summary", "interpretation", "critique", "error"):
+        if key in raw:
+            if not isinstance(raw[key], str):
+                raise ValidationError("AI review fields must be strings")
+            result[key] = raw[key]
+    if raw.get("generated_at"):
+        result["generated_at"] = timestamp(raw["generated_at"], nullable=False)
+    if "references" in raw:
+        result["references"] = clean_references(raw["references"])
+    if "reuse" in raw:
+        reuse = raw["reuse"]
+        if not isinstance(reuse, dict) or reuse.get("basis") != "permission" or not reuse.get("source"):
+            raise ValidationError("AI interpretation requires its recorded permission source")
+        result["reuse"] = {"basis": "permission", "source": str(reuse["source"])}
+    if raw["status"] == "ready":
+        if any(not result.get(key, "").strip() for key in ("summary", "interpretation", "critique", "generation_version")) or not result.get("generated_at"):
+            raise ValidationError("Ready AI review requires summary, interpretation, critique and generation metadata")
+        if result.get("source_body_hash") != review_input_hash(item) or not review_original_ready(item):
+            raise ValidationError("AI review does not match the complete current original")
     return result
 
 
@@ -279,6 +445,8 @@ def validate_item(item, *, public=False):
     clean_images(item["images"])
     clean_references(item["references"])
     clean_comments(item["comments"], item["platform"], item["author"]["id"])
+    if "ai_review" in item:
+        clean_ai_review(item["ai_review"], item)
     if item["video"]:
         video = clean_video(item["video"])
         if video != item["video"]:
@@ -300,7 +468,7 @@ def validate_item(item, *, public=False):
             raise ValidationError(f"Invalid component status: {component}")
         if status == "ready" and not component_has_data(item, component):
             raise ValidationError(f"Component marked ready without data: {component}")
-        if status == "not_applicable" and component_has_data(item, component):
+        if status == "not_applicable" and component_has_data(item, component) and not (component == "comments" and item["comments"].get("scope") == "not_requested"):
             raise ValidationError(f"Present component marked not applicable: {component}")
     if item["status"]["comments"] == "ready" and item["comments"]["coverage"] != "complete":
         raise ValidationError("Ready comments require complete declared coverage")
@@ -354,7 +522,8 @@ def merge_item(existing, raw, observed_at):
     protected_supplied = bool((raw.get("body") or {}).get("text") or (raw.get("body") or {}).get("html") or raw.get("images") or (raw.get("comments") or {}).get("threads"))
     if protected_supplied and (incoming_reuse["basis"] == "metadata_only" or not incoming_reuse.get("source")):
         raise ValidationError("Each protected-content import requires its own explicit reuse provenance")
-    if incoming_reuse["basis"] != "metadata_only" and (not stale or item["reuse"]["basis"] == "metadata_only"):
+    original_supplied = bool(raw.get("body") or raw.get("images"))
+    if incoming_reuse["basis"] != "metadata_only" and (not stale or item["reuse"]["basis"] == "metadata_only") and (original_supplied or item["reuse"]["basis"] == "metadata_only"):
         item["reuse"] = {"basis": incoming_reuse["basis"], "source": str(incoming_reuse.get("source", ""))}
     accepted = set()
     for component, cleaner in (("body", clean_body), ("images", clean_images)):
@@ -363,6 +532,10 @@ def merge_item(existing, raw, observed_at):
         value = cleaner(raw[component])
         has_value = bool(value["text"].strip() or value["html"].strip()) if component == "body" else bool(value)
         if not has_value:
+            if raw.get(component + "_mode") == "replace" and supplied_status.get(component) == "not_applicable" and not stale:
+                item[component] = value
+                item["status"][component] = "not_applicable"
+                accepted.add(component)
             continue
         complete_before = item["status"][component] == "ready"
         incoming_status = supplied_status.get(component, "ready")
@@ -371,7 +544,7 @@ def merge_item(existing, raw, observed_at):
         item[component] = value
         item["status"][component] = incoming_status
         accepted.add(component)
-    if raw.get("references"):
+    if "references" in raw:
         refs = clean_references(raw["references"])
         mode = raw.get("references_mode", "merge")
         if mode not in {"merge", "replace"}:
@@ -387,11 +560,31 @@ def merge_item(existing, raw, observed_at):
         accepted.add("video")
     if "comments" in raw:
         comments = clean_comments(raw["comments"], item["platform"], item["author"]["id"])
+        if not stale and comments["coverage"] == "complete" and comments.get("scope") in {"full", "uploader_selected"}:
+            previous_nodes = {entry["id"]: entry for entry in walk_comments(item["comments"]["threads"])}
+            for entry in walk_comments(comments["threads"]):
+                if any(previous_nodes.get(identity, {}).get("is_default_preview") for identity in [entry["id"]] + entry.get("aliases", [])):
+                    entry["is_default_preview"] = True
+            incoming_ids = {entry["id"] for entry in walk_comments(comments["threads"])}
+            incoming_aliases = {alias for entry in walk_comments(comments["threads"]) for alias in entry.get("aliases", [])}
+            old_ids = {entry["id"] for entry in walk_comments(item["comments"]["threads"])}
+            all_replies = comments.get("scope") == "full" or comments.get("acquisition", {}).get("replies_complete") is True
+            root_ids = {entry["id"] for entry in comments["threads"]}
+            remaining = [] if all_replies else [entry for entry in item["comments"]["threads"] if entry["id"] in root_ids or entry["id"] in incoming_aliases]
+            retired = old_ids - incoming_ids - incoming_aliases if all_replies else {entry["id"] for entry in item["comments"]["threads"] if entry not in remaining}
+            if retired:
+                snapshot = {"observed_at": item["comments"].get("acquisition", {}).get("observed_at"), "threads": deepcopy(item["comments"]["threads"])}
+                archive = item["comments"].setdefault("archive", [])
+                if snapshot not in archive:
+                    archive.append(snapshot)
+            item["comments"]["threads"] = remaining
         if comments["threads"]:
             item["comments"]["threads"] = merge_threads(comments["threads"], item["comments"]["threads"]) if stale else merge_threads(item["comments"]["threads"], comments["threads"])
             accepted.add("comments")
         if not stale and comments["coverage"] != "not_checked":
             item["comments"]["coverage"] = comments["coverage"]
+        if not stale:
+            item["comments"].update({key: deepcopy(value) for key, value in comments.items() if key not in {"threads", "coverage"}})
         if item["comments"]["threads"]:
             item["status"]["comments"] = "ready" if item["comments"]["coverage"] == "complete" else "partial"
         elif item["comments"]["coverage"] == "complete":
@@ -420,6 +613,16 @@ def merge_item(existing, raw, observed_at):
                 item["status"][component] = "partial"
     stale_components.difference_update(accepted)
     item["stale_components"] = sorted(stale_components)
+    if "ai_review" in raw and (not stale or not item.get("ai_review")):
+        review = clean_ai_review(raw["ai_review"], item)
+        if review["status"] == "ready" and not review.get("reuse"):
+            raise ValidationError("Each ready AI review import needs its analysis permission source")
+        item["ai_review"] = review
+    if item.get("ai_review", {}).get("status") == "ready" and (
+        item["ai_review"].get("source_body_hash") != review_input_hash(item)
+        or not review_original_ready(item)
+    ):
+        item["ai_review"]["status"] = "stale"
     for component, attempt in raw.get("attempts", {}).items():
         if component not in COMPONENTS or not isinstance(attempt, dict):
             raise ValidationError("Invalid component attempt")
@@ -444,7 +647,7 @@ def merge_item(existing, raw, observed_at):
             if meaningful_old and item[key] != old_value:
                 if key != "title" or old.get("title_basis") != "editorial_label":
                     edited = True
-        changed = item["content_hash"] != old["content_hash"] or item["comments"] != old["comments"]
+        changed = item["content_hash"] != old["content_hash"] or item["comments"] != old["comments"] or item.get("ai_review") != old.get("ai_review")
         change = "edited" if edited else ("supplement" if changed else "unchanged")
         if change != "unchanged":
             item["version"] = old["version"] + 1
@@ -457,13 +660,13 @@ def new_state():
     return {"schema_version": SCHEMA_VERSION, "updated_at": utc_now(), "items": {}, "runs": [], "publications": []}
 
 
-def ingest_document(state, document, now=None):
+def ingest_document(state, document, now=None, sources=None):
     reject_secrets(document)
     if not isinstance(document, dict) or document.get("schema_version", 1) != SCHEMA_VERSION:
         raise ValidationError("Unsupported ingest schema")
     if not isinstance(document.get("items"), list):
         raise ValidationError("Ingest document must have an items array")
-    result = deepcopy(state)
+    result = apply_source_policies(state, sources) if sources is not None else deepcopy(state)
     now = timestamp(now or utc_now(), nullable=False)
     run_input = deepcopy(document.get("run", {}))
     run_id = str(run_input.get("id") or "ingest-" + stable_hash(document)[:16])
@@ -479,7 +682,13 @@ def ingest_document(state, document, now=None):
         if len(matches) > 1:
             raise ValidationError("Ambiguous duplicate identities; reconcile the conflicting aliases first")
         existing = result["items"].get(matches[0]) if matches else None
-        item, change = merge_item(existing, raw, observed_at)
+        review_only = run_input.get("activity") == "ai_review"
+        if review_only and (existing is None or set(raw) - {"id", "platform", "kind", "source_id", "url", "author", "ai_review"}):
+            raise ValidationError("AI-only runs may supplement reviews of existing items, without source observations")
+        item_observed_at = existing["last_checked_at"] if review_only else observed_at
+        item, change = merge_item(existing, raw, item_observed_at)
+        if sources is not None:
+            apply_item_policy(item, sources)
         if matches and matches[0] != item["id"]:
             del result["items"][matches[0]]
         result["items"][item["id"]] = item
@@ -504,6 +713,15 @@ def ingest_document(state, document, now=None):
         "finished_at": observed_at, "status": status, "coverage": coverage,
         "counts": counts, "input_digest": stable_hash(document),
     }
+    activity = run_input.get("activity", (previous_run or {}).get("activity", "source_collection"))
+    if activity not in {"source_collection", "ai_review"}:
+        raise ValidationError("Invalid run activity")
+    if previous_run and activity != previous_run.get("activity", "source_collection"):
+        raise ValidationError("A replay cannot change its run activity")
+    if activity == "ai_review" and (run_input.get("purpose") != "supplement" or status == "complete"):
+        raise ValidationError("AI review work must remain a supplement without source coverage claims")
+    if "activity" in run_input or activity != "source_collection":
+        run["activity"] = activity
     if previous_run:
         run["started_at"] = min((run["started_at"], previous_run["started_at"]), key=time_value)
     purpose = run_input.get("purpose", run_purpose(previous_run or run))
@@ -541,13 +759,30 @@ def validate_state(state):
 def public_feed(state, sources):
     validate_state(state)
     items = []
-    for item in state["items"].values():
+    for item in apply_source_policies(state, sources)["items"].values():
         exported = {key: deepcopy(item[key]) for key in PUBLIC_KEYS if key in item}
+        comments = exported["comments"]
+        comments.pop("archive", None)
+        comments["threads"] = selected_threads(comments["threads"], comments.get("scope"))
+        if comments.get("scope") == "not_requested":
+            comments["coverage"] = "not_checked"
+        if not comments["threads"] and exported["status"]["comments"] == "ready":
+            exported["status"]["comments"] = "not_applicable"
+        if exported.get("ai_review", {}).get("status") != "ready":
+            exported.pop("ai_review", None)
+        elif "ai_review" in exported:
+            exported["ai_review"].pop("reuse", None)
         validate_item(exported, public=True)
         items.append(exported)
     items.sort(key=lambda item: time_value(item["published_at"] or item["first_seen_at"]), reverse=True)
     runs = [{key: deepcopy(value) for key, value in run.items() if key != "input_digest"} for run in state["runs"]]
     return {"schema_version": SCHEMA_VERSION, "updated_at": state["updated_at"], "items": items, "runs": runs, "sources": deepcopy(sources), "tide": tide_view(state, sources), "authors": author_directory(state, sources)}
+
+
+def walk_comments(threads):
+    for thread in threads:
+        yield thread
+        yield from walk_comments(thread["replies"])
 
 
 def validate_feed(feed):

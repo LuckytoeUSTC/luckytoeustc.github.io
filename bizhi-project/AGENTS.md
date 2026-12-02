@@ -35,14 +35,32 @@ remote state before every run. Never infer completion from chat memory.
 - Use user-provided or authorized full text and media for republication. Preserve
   original paragraphs, quotes, images, reference URLs, author identity, question
   title, and displayed publication/edit times. Leave unavailable fields missing.
-- Apply a creator grant only to public creator-owned content, including their own
-  responses. It does not authorize other commenters or third-party reposts. Each
-  protected import must cite the applicable registry grant in `reuse.source` with
-  `reuse.basis: permission`; the reader's standing publication authorization and
-  official-player-only video policy remain in force.
-- For Bilibili discussions, preserve meaningful uploader-involved threads with
-  parent context. Match uploader identity by UID, not display name. Do not label
-  partially expanded comments complete.
+- Apply creator-body grants to their stated public creator-owned scope. The
+  separately recorded December 2 all-comment grants cover every commenter under
+  exactly five verified Bilibili creators. Follow `comment_policy` in sources:
+  UIDs 27336544, 1625306005, and 44549995 use full discussions; UIDs 180947374 and
+  2061331764 use selected meaningful uploader-participating floors. Every other
+  creator's comments are not requested; do not inspect them. Match by UID.
+  Each protected import cites its exact body, comment, or analysis grant in
+  `reuse.source` with `reuse.basis: permission`. Third-party reposts are not
+  automatically covered. Existing publication and video policies remain in force.
+- Full discussions retain all source comments, names, displayed times, media,
+  and reply relationships. Selected discussions retain substantive floors with
+  verified uploader participation, their complete parent context, and every
+  default preview reply in those retained floors. Apply editorial decisions to
+  expanded replies semantically, not with length or keyword filters. Preserve
+  source traversal, uploader-participation verification, default-preview capture,
+  and intentional selection as separate facts. Do not equate a root-list end
+  marker with complete expanded replies or complete uploader-participation checks.
+- After acquiring or changing a complete GalAster original, prepare a specific
+  AI Review with summary, interpretation, and critique before launch. Bind the
+  review to the exact original fingerprint; refresh a stale review. Distinguish
+  source claims, independent evidence, and analysis. Use substantive primary
+  references where needed. AI-only work is not a source check or new discovery.
+- Before inspecting any video page or leaving its player, confirm it is paused.
+  Keep automatic playback disabled in the inspection browser when available;
+  recheck actual playback after navigation. Do not let comment traversal trigger
+  continuous playback or count a paused frame as a playback test.
 - Do not create scheduled tasks unless the owner asks for a schedule.
 
 ## Reader contract
@@ -51,15 +69,21 @@ remote state before every run. Never infer completion from chat memory.
   names, titles, and bodies in their original language.
 - Keep the two-level source directory fully expanded: `BiliBili` and `Zhihu`,
   each with its letter tile and indented author names with parenthesized counts.
+- Hide authors whose count is zero in the current Tide/Stream mode. Preserve the
+  full internal author inventory so historical authors reappear in Stream. If a
+  mode switch hides the selected author, return to that platform's combined view.
 - Selecting a platform combines its authors; selecting an author narrows the
   adjacent `Timeline`. Mix content types in chronological order.
 - Only Timeline entries have a tiny outlined monospace type label before the
   title: `Post` for text/image/repost content, `Video`, `Answer`, or `Article`.
 - Place the mode switch, update time prefixed by `Last update: `, and a subtle
   outlined text-only `Feed` button in one footer spanning the directory and
-  timeline. A solid 6px freshness dot sits immediately before `Last update:`;
-  follow the prefix with English elapsed time and the full `Asia/Shanghai`
-  timestamp. Use actual acquisition/check run times, never publication receipts.
+  timeline. A solid freshness dot fills the existing line box as much as possible
+  without enlarging it (currently 19px in a 19.6px line). It sits immediately
+  before `Last update:`; follow the prefix with English elapsed time and the
+  `Asia/Shanghai` month-day and time through seconds, omitting the year only in
+  this displayed footer. Keep full internal ISO timestamps. Use actual source
+  acquisition/check times, never publication receipts or AI-only review runs.
   Hide the dot and update text when no valid source-check time exists.
 - Freshness uses `just now`, whole minutes/hours/days/weeks, then exactly
   `more than 1 month` at 30 days. Clamp future timestamps to zero age. Interpolate
@@ -78,6 +102,12 @@ remote state before every run. Never infer completion from chat memory.
   mark a missing or partial body complete to make the interface look finished.
 - Preserve actual references inside permitted original content, but omit the
   app's separate open-source/profile/question navigation links.
+- Put discussions at the end of the reading pane, separated by fine rules and
+  centered `Reviews`. Show names, times, and reply relationships. Use matching
+  `AI Review` separation after GalAster originals with Summary, Interpretation,
+  and Critique. Preserve clear AI attribution and usable review references.
+  Valid partially acquired comments may be shown; keep missing-data explanations
+  in state and conversation. Hide stale AI analysis until it has been refreshed.
 - Do not translate, mask, or inject controls into the cross-origin official
   player. Its own native interface remains controlled by Bilibili.
 
@@ -93,16 +123,25 @@ ChatGPT or collect from logged-in source sites.
 ## Repeatable modules
 
 1. `python3 -m bizhiproof status --json`: inspect source coverage and missing parts.
-2. `python3 -m bizhiproof plan --json`: plan incremental source checks.
+2. `python3 -m bizhiproof plan --json`: plan incremental source checks. During
+   feed, check requested discussions in both pending and discussion_refresh; the
+   latter revisits recent ready discussions without changing their saved status.
+   Seek handles selected missing work. Launch does not repeat source collection.
 3. Use `browser-adapters/` only after verifying the live DOM still matches.
 4. `python3 tools/prepare_intake.py --input <observation.json> --output <directory>`:
    normalize the supported browser metadata export into per-source intake batches.
    For authorized original pages, use `tools/prepare_originals.py` with the same
    input/output arguments. The helper matches existing IDs and resolved creator
    grants, preserves source structure, and prepares supplement batches only.
+   Original-body adapters do not inspect discussions. Use the dedicated
+   `bilibili-comments.js` adapter only for requested creator UIDs, then normalize
+   with `tools/prepare_comments.py`. Use `tools/prepare_ai_reviews.py` for reviews
+   bound to the originals that were actually read. Both are reusable supplements
+   and must leave Tide unchanged.
 5. `python3 -m bizhiproof ingest <batch.json>`: merge observations atomically.
 6. `python3 -m bizhiproof validate`: validate canonical records.
-7. `python3 -m bizhiproof build`: produce `dist/`.
+7. `python3 -m bizhiproof build`: produce `dist/`. Complete, readable GalAster
+   originals must have a current AI Review before this gate can pass.
 8. `python3 -m bizhiproof validate --public dist/data/feed.json`: verify publication.
 9. `python3 tools/publication_manifest.py` prepares reusable text-only tree entries.
    Publish the source and generated output in one Git tree update based on the
@@ -117,6 +156,8 @@ for an observed source change, a defect, or a newly requested capability.
 ## Validation
 
 Run `python3 -m unittest discover -s tests` after state-engine changes and
-`node --check web/app.js` after reader JavaScript changes. Test actual embedded
-playback in the deployed reader, and leave it paused. Use the documented browser
-surface for UI testing; do not install a separate browser automation stack.
+`node --check web/app.js` plus `node --test tests/test_review_rendering.js` after
+reader JavaScript changes. Inspect the real deployed Reviews/AI Review sections
+and footer. When playback validation is relevant, test actual embedded playback,
+then pause before every unrelated inspection. Use the documented browser surface;
+do not install a separate browser automation stack.

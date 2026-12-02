@@ -125,11 +125,12 @@ class TideTests(unittest.TestCase):
             self.assertEqual(load_json(root / "dist/data/feed.json")["tide"], expected)
 
     def test_normalizer_shares_collection_identity_and_maps_supplement_purpose(self):
-        batches, _ = convert({"observed_at": T1, "purpose": "supplement"})
+        sources = {"bilibili": [], "galaster": [], "heluowu_answers": [], "heluowu_posts": []}
+        batches, _ = convert({"observed_at": T1, "purpose": "supplement", **sources})
         self.assertEqual(len({batch["run"]["collection_id"] for _, batch in batches}), 1)
         self.assertEqual({batch["run"]["purpose"] for _, batch in batches}, {"supplement"})
         self.assertEqual(batches[0][1]["run"]["collection_id"], "collection-20261130T040000Z")
-        discovery_batches, _ = convert({"observed_at": T1})
+        discovery_batches, _ = convert({"observed_at": T1, **sources})
         self.assertNotEqual(batches[0][1]["run"]["id"], discovery_batches[0][1]["run"]["id"])
 
 

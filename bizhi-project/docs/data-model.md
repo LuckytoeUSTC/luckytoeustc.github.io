@@ -28,7 +28,10 @@ missing material does not make it new to Tide.
 
 One collection can contain several source runs. Browser observation batches share
 one `observed_at`; `prepare_intake.py` derives a common UTC collection ID and writes
-it to all four source runs. Its optional input fields are `collection_id` and
+it to every explicitly observed source run. An omitted source key creates no run;
+an explicit empty source list records the observed empty/partial result according
+to its coverage evidence. A single-source follow-up cannot falsely update another
+source's last check or erase its missing-source marker. Optional input fields are `collection_id` and
 `purpose`. Purpose is one of:
 
 - `discovery`: a manual check for new items. This advances the Tide collection even
@@ -79,12 +82,20 @@ articles. Do not substitute a locale-prefixed Bilibili timeline. The full follow
 timeline is the scope; a visible screen is not evidence that all followed accounts
 or all pages have been checked.
 
-Comment collection is requested only for Bilibili uploader-involved discussions.
-Source configuration records `comment_scope: uploader_threads` for Bilibili and
-`comment_scope: not_requested` for Zhihu. The browser intake normalizer supplies
-`status.comments: not_applicable` on Zhihu records, while leaving comment coverage
-`not_checked`. This expresses exclusion from scope, not a claim that no comments
-exist or that a comment scan was completed.
+Comment collection uses `comment_scope: per_author` and the verified UID map in
+`config/sources.json`. Three creators use `full`, two use `uploader_selected`,
+and every other creator defaults to `not_requested`. Zhihu comments remain out
+of scope. Exclusion is not a claim that no source comments exist. The policy is
+applied consistently by CLI ingest, plan, status, and public export. Run
+`python -m bizhiproof apply-policies` to persist policy changes in older records
+without adding a collection, changing source check times, or advancing Tide.
+Historical discussion evidence remains in canonical state when policy excludes
+its public presentation.
+`plan.discussion_refresh` is a separate feed-only checklist for requested authors'
+items inside the active lookback window (ten days by default), including records
+whose comments were complete at the previous observation. New replies need not
+change the original. This list does not mutate component status, replace missing
+work in `pending`, or require source collection during `launch`.
 
 ## Commands
 
@@ -293,12 +304,14 @@ The source fragment identifies `grants[].id`; the referenced registry supplies
 the grant date, user-reported provenance, matched identity, and scope. Include this
 explicit `reuse` object on every import containing protected content. The
 registry is provenance for the collector, not an automatic engine-wide override.
-Since permission is item-level, it must cover all copied components in the item.
 Creator-owned bodies, images, descriptions, and the creator's own responses are
-covered. Other commenters' words and third-party material inside reposts are not
-covered merely because they appear under that creator's account. Use independent
-authorization for such material; keep discussion coverage partial or missing when
-necessary parent context cannot be included. Source links and metadata can remain.
+covered by the original grants. The December 2 supplement records separate
+`comment_grants` for all commenters in the five named creators' discussions and
+an `analysis_grants` entry for GalAster. Each comment import cites its own grant
+in `comments.reuse` as well as the import's `reuse`; a comment-only supplement
+does not replace the existing original body's provenance. Review provenance is
+stored in `ai_review.reuse`. These supplemental scopes do not cover other
+creators' discussions or third-party originals inside reposts.
 
 ### Preparing already indexed originals
 
@@ -336,12 +349,10 @@ known seconds. Full copied self-reposts also require `related_item_id` and a
 reference to an indexed original with the same author ID. Other creators' copied
 reposts require separately reviewed provenance outside this narrow helper.
 
-Bilibili discussion observations without stable comment IDs never become saved
-threads. Dynamics remain partial; video discussion coverage becomes partial when
-rendered discussion evidence was observed, otherwise its existing status is kept.
-The helper records incomplete comment attempts only for observed discussion that
-is not older than the item's current check; it imports no synthetic IDs or thread
-text. Replaying an older body observation cannot downgrade newer saved discussion.
+Original-body observations do not inspect or mutate discussion state. Use the
+separate `prepare_comments.py` helper for discussions, including DOM observations
+that lack a visible platform comment ID. Refreshing a body therefore cannot
+erase comment coverage or pretend that an excluded comment section was inspected.
 
 It groups patches by existing source into deterministic supplement runs. Runs stay
 `partial` with no claimed discovery window; full body readiness is independent of
@@ -349,6 +360,10 @@ source coverage. A body is ready only when `collapsed` is false, `omitted` is em
 and safe HTML contains text, or equivalent explicit dynamic completeness was
 observed. Complete observations set images ready when present
 or not applicable when absent; incomplete observations leave images partial.
+Complete observations also explicitly replace image/reference arrays, so a
+verified source removal of the last image or reference is retained. Partial or
+omitted arrays cannot erase earlier valid originals. An explicitly verified empty
+video description can replace an earlier description as not applicable.
 Question titles and source publication/edit times are retained using the existing
 model's timestamp normalization. As in metadata intake, an edit timestamp equal to
 publication is treated as no distinct edit; the source observation retains both
@@ -385,15 +400,95 @@ verified. The CLI has no media downloader or transcoder.
 
 `comments` contains `threads` and coverage `not_checked`, `partial`, or `complete`.
 Each thread/reply stores stable `id`, `author: {id, name, is_up}`, plain `text`,
-optional `created_at`, and recursive `replies`. The uploader flag must match the
-item's author ID; display names alone are insufficient. Every saved thread must
-include the uploader somewhere. Preserve the parent question and directly relevant
-replies, not a detached uploader sentence. Collection decides whether a thread is
-substantive; the CLI does not infer quality or invent omitted context.
+optional `created_at`, exact observed `created_display`, and recursive `replies`.
+An image-only comment may have empty text and nonempty `images`; media URLs pass
+the same validator as original images. `parent_id` and `root_id` describe the
+saved tree; `reply_to_id` and `reply_to_name` preserve an observed direct reply
+target even when the source renders replies as a flat subthread. Do not infer
+that target from adjacency or identical names. The uploader flag is derived from
+the item's verified author UID, never its name or a visual badge alone.
+
+Use `python tools/prepare_comments.py --input observations.json --output intake`
+with a JSON array (or an object containing `observations`). Each observation has
+`item_id`, `url`, `observed_at`, `threads`, and `acquisition`; add
+`observed_author_id` when the source page exposes it. The helper rejects an
+observed UID that disagrees with the indexed creator. Each node may supply a
+visible `platform_comment_id`; otherwise the helper derives a `dom-sha256:` record
+ID and marks `id_kind: derived`. A local record ID is not a fabricated Bilibili
+rpid. Unambiguous prior derived records are matched by UID, content/media, reply
+context, and compatible time evidence so renamed users and changing relative
+date labels do not create duplicates. Conflicting exact timestamps remain
+distinct. Ambiguous matches require more observed evidence instead of a guess.
+
+Full mode preserves all comments, including floors without uploader participation.
+Its `acquisition` includes `root_scan_complete`, `replies_complete`, optional
+observed `total_count` and `root_count`, `observed_count`, `observed_at`, and
+optional `continuation`, `sort_order`, `notes`, and `omitted_media`. Omitted media
+is an array of observed descriptions or structured evidence objects; a nonempty
+array always leaves coverage partial and its reasons are retained in the ledger.
+Completeness requires both
+traversal flags, agreement with known source counts, and observed time labels for
+all comments. Source totals are evidence, not a reason to invent missing records.
+
+Selected mode retains only substantive uploader-participating floors. A semantic
+decision is stored as `selection: {include: true|false, reason: "..."}` on roots
+and optional expanded replies. The collector reads the discussion and makes
+these decisions; no length/keyword classifier substitutes for that reading.
+`is_default_preview: true` replies remain visible within every retained floor,
+even when their individual selection is false. Relevant expanded replies and
+their parent context are preserved; an explicitly excluded non-preview uploader
+aside can be omitted. Full raw observations remain in the ledger; filtering is a
+public projection. Selected coverage can be complete with `replies_complete:
+false`, but only after both `creator_scan_complete` and
+`default_preview_complete` are explicitly true in addition to the root scan.
+An unexpanded preview cannot prove absence of hidden uploader participation.
+Unreviewed root decisions leave coverage partial and do not get auto-selected.
 
 Partial discussion observations preserve existing replies and merge by comment ID.
 They remain partial even when an earlier snapshot was complete. Comment coverage
 is about the current inspection, not a permanent promise about future replies.
+Complete full snapshots replace the current comment set and archive removed
+historical observations; selected root snapshots preserve previously captured
+replies when expansion is intentionally partial. Archives are never exported.
+
+## AI Review generation and invalidation
+
+GalAster's configured source has an `ai_review_policy` with a generation version
+and a specific analysis grant. `plan` includes pending/stale `ai_review` work and
+the exact `source_body_hash`; it also indicates when the review must wait for a
+complete original or refreshed images. The offline CLI does not invoke an LLM.
+The operator reads the original, writes a summary, interpretation, and critique,
+and supplies reference links for external factual claims. The original text and
+AI interpretation are separate fields and separate reader sections.
+
+Drafts passed to `tools/prepare_ai_reviews.py` are a JSON array with `item_id`,
+`source_url`, required `source_body_hash`, `summary`, `interpretation`, `critique`,
+and `references: [{label, url}]`. Record the fingerprint while reading the source;
+the helper refuses to stamp a different current fingerprint onto an old draft.
+It checks the author and analysis grant, current body/image readiness, and exact
+fingerprint, then adds `generated_at`, `generation_version`, and permission
+provenance. All three narrative sections must be present. The fingerprint covers
+the original title, question, body, images, and references, excluding generated
+text, comment activity, counts, and observation times.
+
+Canonical reviews use statuses `pending`, `ready`, `stale`, or `blocked`. Source
+body/reference/image changes or stale original components invalidate a ready
+review; changing the configured generation version does likewise. Older review
+text remains available in state, while only a ready current review is exported.
+The next `plan` schedules the missing interpretation work. These checks make
+unchanged originals reusable without unnecessary regeneration.
+
+Review intake runs are `purpose: supplement` and `activity: ai_review`. They
+cannot import source edits, create entries, claim source-window coverage, advance
+Tide, or change an item's actual `last_checked_at`. Source status and the footer
+ignore these runs when calculating the latest source check. Review generation
+time is recorded only as review/run metadata. Publication acknowledgement compares
+the exact current item projection, including selected comments and AI review, so
+a stale review or policy projection cannot receive a new delivery receipt.
+`build` refuses to proceed when a complete available GalAster original has a
+required pending, stale, or blocked review. Its error identifies each item and
+directs the operator to the fingerprint-bound review helper and ordinary ingest.
+An original awaiting body/image completion does not block unrelated ready items.
 
 ## Persistence and validation
 

@@ -75,7 +75,6 @@ def normalize_observation(existing, observation, state):
         raw["omitted"] = raw.get("omitted", [])
         if empty and (raw["collapsed"] or raw["omitted"]):
             raise ValidationError("Explicit no-description evidence cannot remain collapsed or omitted")
-        raw["comments_observed"] = bool(raw.get("loaded_thread_count") or raw.get("creator_threads"))
     else:
         if not isinstance(raw.get("body_complete"), bool):
             raise ValidationError("Bilibili dynamics need explicit body_complete observation evidence")
@@ -87,7 +86,6 @@ def normalize_observation(existing, observation, state):
         raw["edited_at"] = existing["edited_at"]
         raw["collapsed"] = not raw["body_complete"]
         raw["omitted"] = raw.get("omitted", [])
-        raw["comments_observed"] = True
         if existing["kind"] == "repost":
             related = state["items"].get(raw.get("related_item_id"))
             if (not related or related["platform"] != "bilibili"
@@ -192,12 +190,13 @@ def prepare_patch(existing, observation, registry):
             "images": {"at": observed_at, "status": "ready" if complete else "partial", "error": ""},
         },
     })
+    if complete:
+        patch["images_mode"] = "replace"
+        patch["references_mode"] = "replace"
+    if description_absent:
+        patch["body_mode"] = "replace"
     if existing["platform"] == "zhihu":
         patch["status"]["comments"] = "not_applicable"
-    elif observation.get("comments_observed") and time_value(observed_at) >= time_value(existing["last_checked_at"]):
-        patch["attempts"]["comments"] = {"at": observed_at, "status": "partial", "error": "Discussion traversal is incomplete. No thread text or synthetic comment IDs are imported by this helper."}
-        patch["status"]["comments"] = "partial"
-        patch["comments"] = {"threads": [], "coverage": "partial"}
     if existing["kind"] == "video":
         patch["title_basis"] = "source_title"
     if observation.get("related_item_id"):
@@ -265,7 +264,7 @@ def convert(observations, state, registry, sources, *, collection_id=None):
             },
             "items": sorted(items, key=lambda item: item["id"]),
         }
-        dry_state, changes = ingest_document(dry_state, document, now=finished)
+        dry_state, changes = ingest_document(dry_state, document, now=finished, sources=sources)
         counts.update(changes)
         batches.append((key, document))
         batch_reports.append({"source_id": source_id, "items": len(items), "counts": changes})

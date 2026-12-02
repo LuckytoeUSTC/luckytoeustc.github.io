@@ -2,7 +2,33 @@
   "schema_version": 1,
   "sources": [
     {
-      "comment_scope": "uploader_threads",
+      "comment_policy": {
+        "authors": {
+          "1625306005": {
+            "permission_grant": "comments-20261202-1625306005",
+            "scope": "full"
+          },
+          "180947374": {
+            "permission_grant": "comments-20261202-180947374",
+            "scope": "uploader_selected"
+          },
+          "2061331764": {
+            "permission_grant": "comments-20261202-2061331764",
+            "scope": "uploader_selected"
+          },
+          "27336544": {
+            "permission_grant": "comments-20261202-27336544",
+            "scope": "full"
+          },
+          "44549995": {
+            "permission_grant": "comments-20261202-44549995",
+            "scope": "full"
+          }
+        },
+        "default": "not_requested",
+        "version": "2026-12-02"
+      },
+      "comment_scope": "per_author",
       "enabled": true,
       "id": "bilibili:following",
       "initial_window_days": 10,
@@ -15,6 +41,12 @@
       "url": "https://t.bilibili.com/?tab=all"
     },
     {
+      "ai_review_policy": {
+        "author_id": "GalAster",
+        "enabled": true,
+        "generation_version": "ai-review-v1",
+        "permission_grant": "analysis-20261202-GalAster"
+      },
       "comment_scope": "not_requested",
       "enabled": true,
       "id": "zhihu:GalAster:answers",

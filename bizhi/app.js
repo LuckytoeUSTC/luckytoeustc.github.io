@@ -63,20 +63,24 @@ function parseDate(value) {
   return Number.isNaN(result.getTime()) ? null : result;
 }
 
+function formatExactDate(value, includeYear = true) {
+  const date = parseDate(value);
+  if (!date) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${includeYear ? `${values.year}-` : ""}${values.month}-${values.day} ${values.hour}:${values.minute}:${values.second}`;
+}
+
 function formatDate(value, footer = false) {
   const date = parseDate(value);
   if (!date) return "";
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value));
-  if (footer) {
-    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(date);
-    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-    return `${values.year}-${values.month}-${values.day} ${values.hour}:${values.minute}:${values.second}`;
-  }
+  if (footer) return formatExactDate(date, false);
   return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Shanghai", year: "numeric", month: "short", day: "numeric", ...(dateOnly ? {} : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) }).format(date);
 }
 
 function latestSourceCheckTime(feed) {
-  const runs = Array.isArray(feed?.runs) ? feed.runs : [];
+  const runs = (Array.isArray(feed?.runs) ? feed.runs : []).filter((run) => run?.activity !== "ai_review");
   return [feed?.tide?.finished_at, feed?.tide?.started_at, ...runs.map((run) => run?.finished_at)]
     .map((value) => typeof value === "string" || typeof value === "number" ? parseDate(value) : null)
     .reduce((latest, date) => date && (!latest || date > latest) ? date : latest, null);
@@ -189,8 +193,9 @@ function renderDirectory(items) {
     const key = authorKey(item.platform, item.author);
     counts.set(key, (counts.get(key) || 0) + 1);
   });
+  if (state.author && !counts.get(state.author)) state.author = null;
   $("#directory-tree").innerHTML = `<ul class="platform-tree">${PLATFORMS.map((platform) => {
-    const authors = state.authors.filter((author) => author.platform === platform.id);
+    const authors = state.authors.filter((author) => author.platform === platform.id && counts.get(author.key) > 0);
     const selected = state.platform === platform.id && state.author === null;
     return `<li class="platform-branch"><button class="platform-button" type="button" data-platform="${platform.id}" aria-current="${selected}"><span class="platform-letter" aria-hidden="true">${platform.letter}</span><span>${platform.name}</span></button><ul class="author-tree">${authors.map((author) => `<li><button class="author-button" type="button" data-author="${escapeHTML(author.key)}" data-platform="${platform.id}" aria-current="${state.author === author.key}">${escapeHTML(author.name)}<span class="author-count"> (${counts.get(author.key) || 0})</span></button></li>`).join("")}</ul></li>`;
   }).join("")}</ul>`;
@@ -294,11 +299,84 @@ function renderImages(item, bodyNode) {
   return `<div class="images">${images.map((image) => `<figure><img src="${escapeHTML(safeURL(image.url))}" alt="${escapeHTML(image.alt || "")}" loading="lazy" referrerpolicy="no-referrer">${image.alt ? `<figcaption>${escapeHTML(image.alt)}</figcaption>` : ""}</figure>`).join("")}</div>`;
 }
 
-function renderComment(comment, depth = 0) {
+function reviewDivider(label, id) {
+  return `<h2 class="review-divider" id="${escapeHTML(id)}"><span>${escapeHTML(label)}</span></h2>`;
+}
+
+function commentIndex(threads) {
+  const index = new Map();
+  const pending = [...threads];
+  while (pending.length) {
+    const comment = pending.pop();
+    if (!comment || typeof comment !== "object" || index.has(String(comment.id))) continue;
+    index.set(String(comment.id), comment);
+    if (Array.isArray(comment.replies)) pending.push(...comment.replies);
+  }
+  return index;
+}
+
+function commentTime(comment) {
+  const exact = parseDate(comment.created_at);
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(comment.created_at));
+  const label = text(comment.created_display) || (exact ? (dateOnly ? formatDate(comment.created_at) : formatExactDate(comment.created_at)) : "");
+  return label ? `<time class="comment-date"${exact ? ` datetime="${escapeHTML(dateOnly ? comment.created_at : exact.toISOString())}"` : ""}>${escapeHTML(label)}</time>` : "";
+}
+
+function renderCommentImages(comment) {
+  const seen = new Set();
+  const images = (Array.isArray(comment.images) ? comment.images : []).map((entry) => {
+    const url = safeURL(entry?.url);
+    if (!url || seen.has(imageKey(url))) return "";
+    seen.add(imageKey(url));
+    return `<img src="${escapeHTML(url)}" alt="${escapeHTML(text(entry.alt))}" loading="lazy" referrerpolicy="no-referrer">`;
+  }).filter(Boolean);
+  return images.length ? `<div class="comment-images">${images.join("")}</div>` : "";
+}
+
+function renderComment(comment, context, depth = 0, parent = null, ancestors = new Set()) {
+  if (!comment || typeof comment !== "object" || ancestors.has(comment)) return "";
+  const path = new Set(ancestors);
+  path.add(comment);
   const author = text(comment.author?.name);
-  const date = formatDate(comment.created_at);
-  const replies = depth < 5 && Array.isArray(comment.replies) && comment.replies.length ? `<div class="comment-replies">${comment.replies.map((reply) => renderComment(reply, depth + 1)).join("")}</div>` : "";
-  return `<div class="comment">${author || date ? `<div class="comment-author">${escapeHTML(author)}${date ? `<time class="comment-date">${escapeHTML(date)}</time>` : ""}</div>` : ""}${text(comment.text) ? `<div class="comment-text">${escapeHTML(comment.text)}</div>` : ""}${replies}</div>`;
+  const creator = String(comment.author?.id || "") === context.creatorId;
+  const targetId = comment.reply_to_id || comment.parent_id;
+  const target = targetId ? context.index.get(String(targetId)) : parent;
+  const targetName = text(comment.reply_to_name) || text(target?.author?.name);
+  const replyTo = depth > 0 && targetName ? `<span class="comment-reply-to">Reply to ${escapeHTML(targetName)}</span>` : "";
+  const children = Array.isArray(comment.replies) ? comment.replies.map((reply) => renderComment(reply, context, depth + 1, comment, path)).join("") : "";
+  const replies = children ? `<div class="comment-replies${depth >= 1 ? " comment-replies-flat" : ""}">${children}</div>` : "";
+  return `<div class="comment" data-comment-id="${escapeHTML(comment.id || "")}"><div class="comment-meta"><span class="comment-author${creator ? " comment-creator" : ""}">${escapeHTML(author)}</span>${commentTime(comment)}${replyTo}</div>${text(comment.text) ? `<div class="comment-text">${escapeHTML(comment.text)}</div>` : ""}${renderCommentImages(comment)}${replies}</div>`;
+}
+
+function renderDiscussion(item) {
+  const comments = item.comments;
+  if (item.platform !== "bilibili" || !["full", "uploader_selected"].includes(comments?.scope)
+      || (item.stale_components || []).includes("comments")) return "";
+  const threads = Array.isArray(comments.threads) ? comments.threads : [];
+  if (!threads.length) return "";
+  const context = { creatorId: String(item.author?.id || ""), index: commentIndex(threads) };
+  return `<section class="review-section discussion" aria-labelledby="reviews-heading">${reviewDivider("Reviews", "reviews-heading")}<div class="review-content">${threads.map((thread) => renderComment(thread, context)).join("")}</div></section>`;
+}
+
+function reviewParagraphs(value) {
+  return text(value).split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean)
+    .map((paragraph) => `<p>${escapeHTML(paragraph)}</p>`).join("");
+}
+
+function renderAIReview(item) {
+  const review = item.ai_review;
+  const stale = item.stale_components || [];
+  const imagesIncomplete = Array.isArray(item.images) && item.images.length > 0 && item.status?.images !== "ready";
+  if (review?.status !== "ready" || item.status?.body !== "ready"
+      || stale.includes("body") || stale.includes("images") || imagesIncomplete) return "";
+  const sections = [["Summary", review.summary], ["Interpretation", review.interpretation], ["Critique", review.critique]]
+    .filter(([, value]) => text(value).trim());
+  if (!sections.length) return "";
+  const references = (Array.isArray(review.references) ? review.references : []).map((reference) => {
+    const url = safeURL(reference.url);
+    return url ? `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(text(reference.label) || url)}</a></li>` : "";
+  }).filter(Boolean);
+  return `<section class="review-section ai-review" aria-labelledby="ai-review-heading">${reviewDivider("AI Review", "ai-review-heading")}<div class="review-content">${sections.map(([label, value]) => `<section class="review-block"><h3 class="review-block-title">${label}</h3><div class="review-prose">${reviewParagraphs(value)}</div></section>`).join("")}${references.length ? `<section class="review-block review-references"><h3 class="review-block-title">References</h3><ol>${references.join("")}</ol></section>` : ""}</div></section>`;
 }
 
 function renderReader() {
@@ -308,7 +386,6 @@ function renderReader() {
   const stale = new Set(Array.isArray(item.stale_components) ? item.stale_components : []);
   const bodyReady = item.status?.body === "ready" && !stale.has("body");
   const imagesReady = item.status?.images === "ready" && !stale.has("images");
-  const commentsReady = item.status?.comments === "ready" && item.comments?.coverage === "complete" && !stale.has("comments");
   const bodyNode = bodyReady && text(item.body?.html).trim() ? sanitizeHTML(item.body.html, safeURL(item.url) || window.location.href) : document.createElement("div");
   if (bodyReady && !bodyNode.childNodes.length && text(item.body?.text).trim()) { bodyNode.className = "plain-content"; bodyNode.textContent = item.body.text; }
   if (!imagesReady) $$("img", bodyNode).forEach((image) => image.remove());
@@ -318,8 +395,7 @@ function renderReader() {
   const edited = formatDate(item.edited_at);
   const dates = `${published ? `<time>${escapeHTML(published)}</time>` : ""}${edited ? `<time>Edited ${escapeHTML(edited)}</time>` : ""}`;
   const video = officialEmbed(item) ? '<div class="video-shell" id="video-shell"><button class="play-button" id="play-button" type="button">Play</button></div>' : "";
-  const threads = commentsReady && Array.isArray(item.comments?.threads) ? item.comments.threads : [];
-  content.innerHTML = `<article class="reader-article"><header class="reader-header"><h1 class="reader-title">${escapeHTML(itemTitle(item))}</h1>${item.author?.name ? `<p class="reader-author">${escapeHTML(item.author.name)}</p>` : ""}${dates ? `<div class="reader-date">${dates}</div>` : ""}</header>${video}${body}${imagesReady ? renderImages(item, bodyNode) : ""}${threads.length ? `<div class="discussion">${threads.map((thread) => renderComment(thread)).join("")}</div>` : ""}</article>`;
+  content.innerHTML = `<article class="reader-article"><header class="reader-header"><h1 class="reader-title">${escapeHTML(itemTitle(item))}</h1>${item.author?.name ? `<p class="reader-author">${escapeHTML(item.author.name)}</p>` : ""}${dates ? `<div class="reader-date">${dates}</div>` : ""}</header>${video}${body}${imagesReady ? renderImages(item, bodyNode) : ""}${renderAIReview(item)}${renderDiscussion(item)}</article>`;
   $$("img", content).forEach((image) => image.addEventListener("error", () => {
     const replacement = document.createElement("div");
     replacement.className = "image-unaccessible";

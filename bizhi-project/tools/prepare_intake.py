@@ -49,6 +49,8 @@ def convert(document, days=10):
     batches = []
     unresolved = []
     for key, source_id in SOURCE_KEYS.items():
+        if key not in document:
+            continue
         incoming = document.get(key, [])
         if not isinstance(incoming, list):
             raise ValueError(f"{key} must contain an item list")

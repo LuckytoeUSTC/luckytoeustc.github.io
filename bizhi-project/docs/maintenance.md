@@ -141,3 +141,67 @@ All six discussions remain partial: traversal or third-party original content
 is incomplete. No new item or source-window completion is claimed. The newer
 creator-comment evidence reconciles earlier captures instead of inventing
 platform IDs. The two already complete chapter comments remain complete.
+
+## 2026-12-02: author-scoped Reviews and AI Review
+
+Recorded the supplemental all-comment grants for exactly five verified Bilibili
+creators. Three creators use full discussions; PiKaChu345 and UID 2061331764 use
+substantive uploader-participating floors with every original default preview
+reply preserved in each retained floor. Other creators' discussions are not
+requested and are excluded from both collection and the public projection.
+
+Revisited the 19 requested discussion pages in the existing 41-item archive.
+The 13 full-mode video pages retain 20 comments, including names, source-displayed
+minute precision, and reply relationships. Twelve pages are complete. On
+BV1qd1XzyEv9, both hot and newest order reached the terminal marker with four
+comments while the header reported five; this source discrepancy remains partial.
+
+The four selected-mode dynamic pages were fully traversed: 15/15, 51/51, 42/42,
+and 49/49 observed comments matched their respective displayed totals. The two
+selected-mode videos reached 106 and 140 root comments; all 24 and 48 initial
+reply expanders were opened, respectively. Their observed totals were 232/267
+and 437/576. Deeper reply pages were intentionally not exhausted, and hidden
+uploader participation remains unverified. Both videos remain partial. Semantic
+selection across these six pages publishes 18 floors and 49 comments, retaining
+default previews while excluding unrelated floors and empty expanded banter.
+The dynamic whose uploader participation was entirely casual publishes no empty
+Reviews section. The complete public projection now contains 69 comments.
+
+The verified UID 1625306005 profile has no entry in the current discovery window;
+its latest visible dynamic, video, and article predate that window. No historical
+backfill or new discovery collection was started. Tide still has 35 IDs and
+Stream still has 41. Every inspected source video was paused, with automatic
+playback disabled in the inspection browser and checked again after navigation.
+
+All 16 archived GalAster originals now have specific Summary, Interpretation, and
+Critique fields under AI Review, with 20 supporting reference links. Reviews are
+bound to the exact title/question/body/image/reference fingerprint. Unchanged
+reviews are reused; a changed original invalidates its review. A readable,
+complete original with a missing or stale required review now blocks build with
+explicit item IDs and repair instructions. AI-only work does not advance source
+check times, discovery coverage, or Tide.
+
+Reviews and AI Review use centered fine-rule dividers after the original content.
+Names, displayed times, all retained nesting levels, explicit reply targets, and
+comment attachments are supported. Valid partially collected comments remain
+visible. The footer dot is 19px within the unchanged 19.6px line box, and only the
+footer's update date omits the year. Authors with zero records in the active
+Tide/Stream mode are hidden; historical authors reappear in Stream. A mode switch
+that hides the selected author returns to the platform view.
+
+The repeatable workflow separates original-body, discussion, and AI-review
+supplements. Body collection never inspects unrequested discussions. A separate
+feed-only discussion_refresh queue revisits recent requested discussions even
+when previously complete, because new replies need not change the original.
+DOM-derived comment identities reconcile nickname/date changes and later real
+platform IDs; complete snapshots archive removed records, while partial captures
+preserve valid prior observations and selected default previews. Observed comment
+image URLs are retained without guessing original variants. Omitted media is
+explicit evidence that prevents false completeness. Omitted sources no longer
+produce invented empty collection runs. Publication receipts compare the entire
+public projection, including current comment selection and AI Review.
+
+Canonical and public-feed validation passed. All 46 Python tests and 11 reader
+tests passed. The source, schemas, data, documentation, and generated reader are
+ASCII-only. Source and generated output are published together using an
+expected-head lease; the receipt is recorded only after live verification.

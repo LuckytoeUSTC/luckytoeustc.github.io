@@ -68,7 +68,7 @@ class OriginalPermissionTests(unittest.TestCase):
         patch = batches[0][1]["items"][0]
         self.assertEqual(patch["status"]["body"], "ready")
         self.assertEqual(patch["published_at"], published)
-        self.assertEqual(patch["comments"], {"threads": [], "coverage": "partial"})
+        self.assertNotIn("comments", patch)
         self.assertTrue(report["tide_unchanged"])
         forged = deepcopy(observation)
         forged.update({"related_item_id": "bilibili:dynamic:102", "references": [{"label": "Another author", "url": other["url"]}]})
@@ -85,7 +85,7 @@ class OriginalPermissionTests(unittest.TestCase):
         patch = batches[0][1]["items"][0]
         self.assertEqual(patch["status"]["body"], "not_applicable")
         self.assertEqual(patch["published_at"], published)
-        self.assertEqual(patch["comments"]["threads"], [])
+        self.assertNotIn("comments", patch)
         self.assertEqual(report["counts"]["new"], 0)
         collapsed_video = {**empty_video, "body_text": "The observed description.", "desc_explicitly_empty": False, "desc_control": "\u5c55\u5f00\u66f4\u591a"}
         batches, _ = convert([collapsed_video], state, registry, sources)
