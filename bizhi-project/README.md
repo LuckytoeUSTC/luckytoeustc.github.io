@@ -1,8 +1,8 @@
 # BiZhiProof Tool
 
-A lightweight, manually refreshed creator reader for Bilibili and Zhihu. The
-website uses plain HTML, CSS, and JavaScript. The durable update ledger and offline
-build tools use Python's standard library.
+A lightweight creator reader for Bilibili and Zhihu, updated through manual chat
+tasks. The website uses plain HTML, CSS, and JavaScript. The durable update ledger
+and offline build tools use Python's standard library.
 
 ## Live reader
 
@@ -20,9 +20,28 @@ Only the `B` and `Z` letter tiles are retained as navigation icons.
 The footer spans the first two panes. Its switch defaults to `Tide`, the latest
 collection batch's newly discovered items. Switching to `Stream` displays the
 entire archive. Counts follow the selected mode; authors with zero items in that
-mode are hidden, while the internal author inventory is preserved. A subtly outlined text-only
-`Feed` button reloads published data. The latest observed source-check time is
-shown as a solid freshness dot, `Last update: `, English elapsed time, and
+mode are hidden, while the internal author inventory is preserved. A subtly
+outlined text-only `Clean` button clears the browser's Tide view on double-click,
+across every platform and author. Stream retains the full archive, and the selected Tide/Stream
+mode stays unchanged. This does not delete or modify any canonical record or
+published collection. The browser stores the Clean marker in `localStorage`, so
+reloads and reopening retain it and other tabs of the same reader synchronize it.
+
+After Clean, the entire `Last update:` text, relative age, and numeric time are
+struck through. This lasts until loaded publication data contains a valid
+discovery collection newer than the one recorded by Clean, from a later chat
+`feed`. At least one real source run must be `complete` or `partial`; this does
+not claim complete coverage of every source. A successful check with no new items
+releases the strikeout and leaves Tide empty. All-failed/blocked attempts,
+supplements, AI-only work, code-only publications, and publication receipts do
+not release Clean. Retrying the cleaned batch is insufficient, while a newer
+batch can qualify after a successful retry. A later failed attempt does not
+restore the strikeout after Clean has been released. The current mode is retained
+when new data loads. Empty Tide views are allowed, and their zero-count authors
+stay hidden.
+
+The latest observed source-check time is shown as a solid freshness dot,
+`Last update: `, English elapsed time, and
 a Beijing month-day/time including seconds, without the year. The dot is 19px
 within the existing 19.6px text line, so it does not enlarge the line. It cools continuously from the
 supplied warm color to its blue-gray endpoint over 30 days, without a glow.
@@ -30,11 +49,13 @@ Elapsed labels use whole minutes, hours, days, and weeks; at 30 days they become
 exactly `more than 1 month`. Future times count as `just now`. No update indicator
 appears without a valid acquisition/check time. Publication receipts and AI-only
 review activity are excluded.
-Original supplements update that time without changing Tide membership.
+Original supplements update that time without changing Tide membership or
+releasing the browser's Clean marker.
 
-A footer-only refresh runs every 30 seconds while the page is visible and runs
-again when visibility resumes. It neither reloads the feed nor rerenders the
-reader or player. The footer grows modestly when its text wraps on narrow screens.
+The footer age is recomputed every 30 seconds while the page is visible and again
+when visibility resumes. This preserves the Clean strikeout, performs no data
+request, and does not rerender the reader or player. The footer grows modestly
+when its text wraps on narrow screens.
 
 Only Timeline titles carry a tiny outlined monospace type label: `Post` for
 text/image/repost content, `Video`, `Answer`, or `Article`. The reader has no
@@ -75,8 +96,11 @@ current configuration and ledger instead of regenerating the application.
 
 Skill: <https://chatgpt.com/skills?skill_id=6b0d834e0f448191a49d22216876c410>.
 
-The website's `Feed` control reloads published data. Source collection runs in an
-explicit ChatGPT task with access to the source websites. The static page cannot
+The static website loads published data on startup. Its local `Clean` action
+replaces the former reload control; there is no webpage Feed button or dedicated
+data-reload action. Reopen or reload the page to load a later publication. Source
+collection remains the chat `feed` module and runs in an explicit ChatGPT task
+with access to the source websites. The static page cannot
 borrow login sessions from another browser tab. There is no unattended monitor or
 scheduled job configured by this project.
 
@@ -123,8 +147,9 @@ Omitted comment media is retained as acquisition evidence and keeps coverage par
 An indexed title is not a saved article. An iframe URL is not a video backup.
 Missing content remains retryable; the minimal UI displays `Unaccessible` while
 the ledger retains detailed reasons. A source window is complete only if its
-actual boundary was observed. Tide is independent of reading or delivery status;
-edits and supplements do not create new entries.
+actual boundary was observed. Canonical Tide membership is independent of reading
+or delivery status; edits and supplements do not create new entries. Clean only
+masks the browser-visible Tide and leaves that canonical membership intact.
 
 The public reader accepts user-provided or authorized original bodies. Its
 existing archive contains 21 Zhihu answers/articles and 20 Bilibili entries.

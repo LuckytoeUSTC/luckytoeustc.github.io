@@ -16,6 +16,7 @@ const ITEM_TYPE_LABELS = {
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
+const CLEAN_STORAGE_KEY = "bizhiproof.clean.v1";
 const FRESHNESS_TIME_STOPS = [[0, 0], [HOUR_MS, .05], [DAY_MS, .13], [7 * DAY_MS, .50], [30 * DAY_MS, 1]];
 const FRESHNESS_COLOR_STOPS = [
   [0, 251, 178, 101], [.05, 245, 177, 106], [.1, 237, 175, 112],
@@ -29,6 +30,7 @@ const state = {
   items: [],
   authors: [],
   tideIds: new Set(),
+  cleanMarker: null,
   stream: false,
   platform: "bilibili",
   author: null,
@@ -63,6 +65,123 @@ function parseDate(value) {
   return Number.isNaN(result.getTime()) ? null : result;
 }
 
+function discoveryIdentity(collectionId, startedAt) {
+  if (typeof collectionId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(collectionId)
+      || typeof startedAt !== "string" || !/(?:Z|[+-]\d{2}:\d{2})$/i.test(startedAt)) return null;
+  const started = parseDate(startedAt);
+  return started ? { collection_id: collectionId, started_at: started.toISOString() } : null;
+}
+
+function normalizeCleanMarker(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) || value.version !== 1) return null;
+  if (value.collection_id === null && value.started_at === null) return { version: 1, collection_id: null, started_at: null };
+  const identity = discoveryIdentity(value.collection_id, value.started_at);
+  return identity ? { version: 1, ...identity } : null;
+}
+
+function parseCleanMarker(serialized) {
+  if (typeof serialized !== "string") return null;
+  try { return normalizeCleanMarker(JSON.parse(serialized)); } catch (_) { return null; }
+}
+
+function compareDiscoveryBatches(left, right) {
+  const leftTime = left?.started_at ? parseDate(left.started_at)?.getTime() : -Infinity;
+  const rightTime = right?.started_at ? parseDate(right.started_at)?.getTime() : -Infinity;
+  if (leftTime !== rightTime) return leftTime > rightTime ? 1 : -1;
+  const leftId = text(left?.collection_id);
+  const rightId = text(right?.collection_id);
+  return leftId === rightId ? 0 : leftId > rightId ? 1 : -1;
+}
+
+function latestCleanMarker(left, right) {
+  const a = normalizeCleanMarker(left);
+  const b = normalizeCleanMarker(right);
+  if (!a) return b;
+  if (!b) return a;
+  return compareDiscoveryBatches(a, b) >= 0 ? a : b;
+}
+
+function createCleanMarker(data) {
+  const tide = data?.tide;
+  if (!tide || typeof tide !== "object") return null;
+  if (tide.collection_id === null && tide.status === "not_collected") return { version: 1, collection_id: null, started_at: null };
+  const identity = discoveryIdentity(tide.collection_id, tide.started_at);
+  return identity ? { version: 1, ...identity } : null;
+}
+
+function validDiscoveryBatch(data) {
+  const groups = new Map();
+  for (const run of Array.isArray(data?.runs) ? data.runs : []) {
+    if (!run || (run.activity && run.activity !== "source_collection")) continue;
+    const legacy = String(run.source_id || "").startsWith("legacy:") || String(run.id || "").startsWith("legacy-");
+    const purpose = run.purpose ?? (legacy ? "bootstrap" : "discovery");
+    if (purpose !== "discovery") continue;
+    const start = run.started_at || run.finished_at;
+    const parsed = parseDate(start);
+    const identity = discoveryIdentity(run.collection_id ?? (parsed ? `collection-${parsed.toISOString().slice(0, 19).replace(/[-:]/g, "")}Z` : ""), start);
+    if (!identity) continue;
+    const group = groups.get(identity.collection_id) || { ...identity, observed: false };
+    if (compareDiscoveryBatches(identity, group) < 0) group.started_at = identity.started_at;
+    if (["complete", "partial"].includes(run.status)) group.observed = true;
+    groups.set(identity.collection_id, group);
+  }
+  let latest = null;
+  for (const group of groups.values()) {
+    if (group.observed && (!latest || compareDiscoveryBatches(group, latest) > 0)) {
+      latest = { collection_id: group.collection_id, started_at: group.started_at };
+    }
+  }
+  return latest;
+}
+
+function cleanApplies(data, marker) {
+  const clean = normalizeCleanMarker(marker);
+  if (!clean) return false;
+  const discovery = validDiscoveryBatch(data);
+  return !discovery || discovery.collection_id === clean.collection_id || compareDiscoveryBatches(discovery, clean) <= 0;
+}
+
+function readStoredCleanMarker() {
+  try { return parseCleanMarker(window.localStorage.getItem(CLEAN_STORAGE_KEY)); } catch (_) { return null; }
+}
+
+function storeCleanMarker(marker) {
+  const clean = normalizeCleanMarker(marker);
+  if (!clean) return false;
+  try {
+    window.localStorage.setItem(CLEAN_STORAGE_KEY, JSON.stringify(clean));
+    return true;
+  } catch (_) { return false; }
+}
+
+function renderCleanState(wasCleaned) {
+  if (!state.feed) return;
+  if (!state.stream && wasCleaned !== cleanApplies(state.feed, state.cleanMarker)) render();
+  else updateFooter();
+}
+
+function cleanTide() {
+  if (!state.feed) return false;
+  const marker = createCleanMarker(state.feed);
+  if (!marker) return false;
+  const wasCleaned = cleanApplies(state.feed, state.cleanMarker);
+  state.cleanMarker = latestCleanMarker(latestCleanMarker(state.cleanMarker, readStoredCleanMarker()), marker);
+  const persisted = storeCleanMarker(state.cleanMarker);
+  renderCleanState(wasCleaned);
+  $("#announcement").textContent = persisted ? "Tide moved to Stream." : "Tide moved to Stream for this tab.";
+  return true;
+}
+
+function handleCleanStorage(event) {
+  if (event.key !== CLEAN_STORAGE_KEY && event.key !== null) return;
+  const incoming = typeof event.newValue === "string" ? parseCleanMarker(event.newValue) : readStoredCleanMarker();
+  if (!incoming) return;
+  const wasCleaned = cleanApplies(state.feed, state.cleanMarker);
+  state.cleanMarker = latestCleanMarker(state.cleanMarker, incoming);
+  if (compareDiscoveryBatches(state.cleanMarker, incoming) > 0) storeCleanMarker(state.cleanMarker);
+  renderCleanState(wasCleaned);
+}
+
 function formatExactDate(value, includeYear = true) {
   const date = parseDate(value);
   if (!date) return "";
@@ -80,8 +199,9 @@ function formatDate(value, footer = false) {
 }
 
 function latestSourceCheckTime(feed) {
-  const runs = (Array.isArray(feed?.runs) ? feed.runs : []).filter((run) => run?.activity !== "ai_review");
-  return [feed?.tide?.finished_at, feed?.tide?.started_at, ...runs.map((run) => run?.finished_at)]
+  const runs = (Array.isArray(feed?.runs) ? feed.runs : []).filter((run) => run?.activity !== "ai_review" && !["failed", "blocked"].includes(run?.status));
+  const tide = ["failed", "blocked"].includes(feed?.tide?.status) ? null : feed?.tide;
+  return [tide?.finished_at, tide?.started_at, ...runs.map((run) => run?.finished_at)]
     .map((value) => typeof value === "string" || typeof value === "number" ? parseDate(value) : null)
     .reduce((latest, date) => date && (!latest || date > latest) ? date : latest, null);
 }
@@ -133,6 +253,7 @@ function updateFooter(nowMs = Date.now()) {
   const relative = $("#relative-time");
   const dot = $("#freshness-dot");
   const checkedAt = latestSourceCheckTime(state.feed);
+  status.dataset.cleaned = String(cleanApplies(state.feed, state.cleanMarker));
   status.hidden = !checkedAt;
   if (!checkedAt) {
     time.textContent = "";
@@ -184,7 +305,8 @@ function collectAuthors(feed) {
 }
 
 function activeItems() {
-  return state.stream ? state.items : state.items.filter((item) => state.tideIds.has(item.id));
+  if (state.stream) return state.items;
+  return cleanApplies(state.feed, state.cleanMarker) ? [] : state.items.filter((item) => state.tideIds.has(item.id));
 }
 
 function renderDirectory(items) {
@@ -455,29 +577,27 @@ function launchPlayer() {
   shell.replaceChildren(iframe);
 }
 
-async function loadFeed() {
-  if (state.loading) return;
+async function loadPublishedData() {
+  if (state.loading || state.feed) return;
   state.loading = true;
-  $("#feed-button").disabled = true;
-  $("#feed-button").setAttribute("aria-busy", "true");
+  state.cleanMarker = latestCleanMarker(state.cleanMarker, readStoredCleanMarker());
   if (!state.feed) render();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetch(new URL("./data/feed.json", window.location.href), { cache: "no-store", signal: controller.signal });
-    if (!response.ok) throw new Error(`Published feed returned ${response.status}`);
+    if (!response.ok) throw new Error(`Published data returned ${response.status}`);
     const feed = await response.json();
-    if (!feed || !Array.isArray(feed.items)) throw new Error("Invalid published feed");
+    if (!feed || !Array.isArray(feed.items)) throw new Error("Invalid published data");
     state.feed = feed;
     state.items = feed.items.filter((item) => item && typeof item.id === "string").sort((a, b) => sortTime(b) - sortTime(a));
     state.tideIds = new Set((Array.isArray(feed.tide?.item_ids) ? feed.tide.item_ids : []).filter((id) => typeof id === "string"));
     state.authors = collectAuthors(feed);
     if (state.author && !state.authors.some((author) => author.key === state.author)) state.author = null;
     render();
-    $("#announcement").textContent = "Published feed reloaded.";
   } catch (error) {
-    console.error("Unable to reload the published feed", error);
-    $("#announcement").textContent = "The published feed could not be reloaded.";
+    console.error("Unable to load the published data", error);
+    $("#announcement").textContent = "The published data could not be loaded.";
     if (!state.feed) {
       $("#timeline-list").innerHTML = '<div class="list-empty">Unaccessible</div>';
       $("#timeline-list").setAttribute("aria-busy", "false");
@@ -485,8 +605,6 @@ async function loadFeed() {
   } finally {
     clearTimeout(timeout);
     state.loading = false;
-    $("#feed-button").disabled = false;
-    $("#feed-button").setAttribute("aria-busy", "false");
     $("#timeline-list").setAttribute("aria-busy", "false");
   }
 }
@@ -508,10 +626,11 @@ $("#mode-switch").addEventListener("change", (event) => {
   $("#timeline-list").scrollTop = 0;
   $("#reader-pane").scrollTop = 0;
 });
-$("#feed-button").addEventListener("click", loadFeed);
+$("#clean-button").addEventListener("dblclick", cleanTide);
 $$('[data-back]').forEach((button) => button.addEventListener("click", () => updateView(button.dataset.back)));
 document.addEventListener("visibilitychange", refreshFooterWhileVisible);
 window.addEventListener("pageshow", refreshFooterWhileVisible);
+window.addEventListener("storage", handleCleanStorage);
 setInterval(refreshFooterWhileVisible, 30 * 1000);
 
-loadFeed();
+loadPublishedData();

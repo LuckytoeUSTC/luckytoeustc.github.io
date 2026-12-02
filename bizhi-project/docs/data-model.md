@@ -20,11 +20,13 @@ or transcode anything. Every supported video is an original Bilibili player embe
 
 ## Tide and Stream
 
-Stream is the full `feed.items` archive. Tide is exactly the stable IDs in
-`feed.tide.item_ids`: items first discovered in the latest discovery collection.
-It is independent of read/unread state, delivery receipts, publication time,
-`change_kind`, and mutable per-run counts. Editing an older item or filling its
-missing material does not make it new to Tide.
+Stream is the full `feed.items` archive. Canonical Tide membership is exactly the
+stable IDs in `feed.tide.item_ids`: items first discovered in the latest discovery
+collection. The reader can locally hide that Tide through Clean without changing
+the exported membership.
+This membership is independent of read/unread state, delivery receipts,
+publication time, `change_kind`, and mutable per-run counts. Editing an older item
+or filling its missing material does not make it new to Tide.
 
 One collection can contain several source runs. Browser observation batches share
 one `observed_at`; `prepare_intake.py` derives a common UTC collection ID and writes
@@ -69,12 +71,68 @@ receipt do not create or clear a collection. `feed.updated_at` may change after 
 receipt; it is not the Tide boundary. New exports always include Tide, while the
 validator accepts older feed files without it for existing receipt compatibility.
 
+### Browser-local Clean state
+
+The static reader loads published data on startup. It has no webpage Feed button
+or dedicated data-reload action. The chat `feed` module still performs explicit
+source discovery and publication. The footer's `Clean` button takes effect on
+double-click: hide all Tide entries across platforms and authors, retain every
+Stream record, and preserve the current Tide/Stream mode. A filtered view does
+not limit the cleanup to that platform or author.
+
+Clean is a local display mask, not an ingest, collection mutation, read/unread
+flag, deletion, or publication. Persist the marker in the current browser's
+`localStorage`, restore it on reload/reopen, and synchronize it across tabs of the
+same reader. The canonical ledger, public projection, and collection evidence
+remain intact. The full author inventory remains available; the visible directory
+hides authors whose count is zero in the active mode, including an emptied Tide.
+
+While that marker is active, the reader strikes through all update text together:
+`Last update:`, its relative age, and its numeric timestamp. It continues to use
+the actual source-check time and recomputes only the displayed age. An age tick,
+visibility change, page load, or a newer `feed.updated_at` is not a new discovery.
+
+The mask and strikeout are released only when loaded publication data contains
+a valid discovery collection different from and newer than the batch recorded by
+Clean, from a later chat `feed`. Use collection identity and ordering together with real
+observation evidence; do not compare publication or source-check timestamps alone.
+A qualifying discovery has at least one real source run with `complete` or
+`partial` status. AI-review activity is excluded. Complete coverage of every
+source is not required, but incomplete coverage must remain explicit.
+
+A successful discovery with zero new IDs is valid and leaves an empty Tide after
+releasing Clean. All-failed/blocked discovery attempts are not successful rechecks
+and cannot release it. Compare against the Clean baseline rather than the most
+recent failed batch: a newer batch that first failed and later has a qualifying
+retry can release the mask; retrying the cleaned batch itself cannot. Retain the
+evidence of a valid later discovery even if an even later attempt fails, so that
+failure does not reactivate Clean. Keep the selected Tide/Stream mode when loading
+published data. The page loads data on startup; reopening or reloading it can load
+a later publication.
+
+| Loaded change | Effect on an active Clean marker |
+| --- | --- |
+| The collection recorded by Clean, including another load or retry | Retain it. |
+| Supplement or AI-only review | Retain it. |
+| Build, code-only publication, or publication receipt | Retain it. |
+| All-failed/blocked discovery attempt without a qualifying later batch | Retain it. |
+| New valid discovery, including a successful zero-new result | Release it; use the currently exported Tide, which may be empty. |
+
+An empty Tide never falls back to an older nonempty batch. Clean does not alter
+the status of an exported failed or partial collection and must not turn it into
+evidence of a successful source check. This browser state is intentionally local
+to the site in the current browser, not an account-wide canonical preference.
+
+### Author directory and source scope
+
 `feed.authors` is a stable full-archive directory of `{id, name, platform, url}`.
 It includes known authors with zero current Tide items. Names come from stored
 source observations (or explicit `source.author` metadata), never translated or
 guessed from a source label. No additional account discovery is performed to
 construct this directory. Reader counts can use Tide or Stream without erasing
-the other known authors from the directory.
+the other known authors from the directory. Hide zero-count authors in the active
+view, and return to the selected platform's combined view if its selected author
+becomes hidden.
 
 The current sources are the Bilibili following timeline at exactly
 `https://t.bilibili.com/?tab=all`, GalAster answers, and he-luo-wu answers and

@@ -77,7 +77,7 @@ remote state before every run. Never infer completion from chat memory.
 - Only Timeline entries have a tiny outlined monospace type label before the
   title: `Post` for text/image/repost content, `Video`, `Answer`, or `Article`.
 - Place the mode switch, update time prefixed by `Last update: `, and a subtle
-  outlined text-only `Feed` button in one footer spanning the directory and
+  outlined text-only `Clean` button in one footer spanning the directory and
   timeline. A solid freshness dot fills the existing line box as much as possible
   without enlarging it (currently 19px in a 19.6px line). It sits immediately
   before `Last update:`; follow the prefix with English elapsed time and the
@@ -85,15 +85,37 @@ remote state before every run. Never infer completion from chat memory.
   this displayed footer. Keep full internal ISO timestamps. Use actual source
   acquisition/check times, never publication receipts or AI-only review runs.
   Hide the dot and update text when no valid source-check time exists.
+- Double-click `Clean` to empty the entire browser-visible Tide across all
+  platforms and authors, regardless of the current filter. Retain every Stream
+  record and the current Tide/Stream mode. This is a local display operation;
+  never delete or modify canonical items, collection membership, or feed data.
+  Persist its marker in the current browser's `localStorage`, restore it after
+  reload/reopen, and synchronize changes among tabs for the same reader.
+- While Clean is active, strike through the entire update text: `Last update:`,
+  its relative age, and its numeric timestamp. Keep the current source time and
+  normal age calculation. Remove that strikeout and release the local Tide mask
+  only when loaded publication data contains a valid discovery collection newer
+  than the batch recorded by Clean, from a later chat `feed`. It needs at least
+  one real source run with `complete` or `partial` status; AI-only activity does
+  not qualify. Complete coverage of every source is not required. An empty
+  successful discovery can qualify; an all-failed/blocked attempt cannot.
+  Retrying the cleaned batch cannot release it, and a later failed attempt must
+  not reactivate a released Clean marker. Supplements, AI-only work, builds,
+  code publications, and publication receipts never release Clean, even when
+  timestamps change.
 - Freshness uses `just now`, whole minutes/hours/days/weeks, then exactly
   `more than 1 month` at 30 days. Clamp future timestamps to zero age. Interpolate
   the supplied warm-to-cool color band continuously through positions 0, .05,
   .13, .50, and 1 at ages 0, 1 hour, 1 day, 7 days, and 30 days, respectively.
-  Refresh only the footer while open and on visibility resume; do not rerender
-  playback or refetch the feed. Let the footer wrap without clipping its text.
+  Recompute only the footer age while open and on visibility resume; do not
+  rerender playback or refetch data. Preserve the Clean strikeout on every tick.
+  Let the footer wrap without clipping its text.
 - The switch defaults off: `Tide` shows newly discovered IDs in the latest
-  collection batch. Switch on: `Stream` shows all records. These are not unread
-  flags; opening entries, rebuilding, or publishing does not clear Tide.
+  collection batch unless the browser's Clean marker hides them. Tide may be
+  empty; never substitute an older nonempty batch. Switch on: `Stream` shows all
+  records. These are not unread flags; opening entries does not clear Tide.
+  Cleaning or loading published data preserves the current mode. Hide authors
+  with zero entries in the resulting view, including a locally emptied Tide.
 - Do not display branding, slogans, guides, search, source-navigation links,
   provenance panels, status badges, type labels outside Timeline, extra colored
   dots, or supplement instructions.
@@ -117,8 +139,10 @@ The installed skill exposes `feed`, `status`, `seek`, and `launch`. Chinese
 conversation requests map naturally to those English module names. `feed` checks
 sources and updates the established reader; `status` is read-only; `seek` revisits
 selected missing material; `launch` builds, verifies, and publishes prepared data.
-The website's `Feed` button reloads saved publication data; it does not execute
-ChatGPT or collect from logged-in source sites.
+The static website loads published data on startup and offers the local `Clean`
+action. It has no webpage Feed button or dedicated data-reload action. Source
+collection remains the chat `feed` module; the page does not execute ChatGPT or
+collect from logged-in source sites.
 
 ## Repeatable modules
 
@@ -158,6 +182,11 @@ for an observed source change, a defect, or a newly requested capability.
 Run `python3 -m unittest discover -s tests` after state-engine changes and
 `node --check web/app.js` plus `node --test tests/test_review_rendering.js` after
 reader JavaScript changes. Inspect the real deployed Reviews/AI Review sections
-and footer. When playback validation is relevant, test actual embedded playback,
-then pause before every unrelated inspection. Use the documented browser surface;
+and footer. Verify double-click Clean, an empty Tide with hidden zero-count
+authors, preserved Stream and mode, reload/reopen persistence, cross-tab updates,
+and complete update-text strikeout. Check that only a newly loaded valid
+discovery releases Clean, including a successful zero-new batch; supplements,
+AI-only work, receipts, and all-failed/blocked attempts must not. When playback
+validation is relevant, test actual embedded playback, then pause before every
+unrelated inspection. Use the documented browser surface;
 do not install a separate browser automation stack.

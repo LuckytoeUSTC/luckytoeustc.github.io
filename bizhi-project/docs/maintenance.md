@@ -46,8 +46,9 @@ Replaced the reader with a dark directory, timeline, and content layout. Removed
 the previous search, help dialog, branding, slogans, filters, badges, provenance
 toolbar, open-source navigation, and local read-state implementation. Interface
 controls are English and source names/content retain their original language.
-The common left footer contains the Tide/Stream switch, Beijing collection time,
-and Feed. Missing or partial bodies display only Unaccessible.
+At that release, the common left footer contained the Tide/Stream switch, Beijing
+collection time, and the former reload control. Missing or partial bodies
+displayed only Unaccessible.
 
 Added persistent collection membership independently of item versions or reading
 state. The current archive is 41 items; the current collection contains 35 new
@@ -125,8 +126,9 @@ download packages were created for this operation.
 Added the requested Post, Video, Answer, and Article labels only before titles
 in Timeline. Text/image posts and reposts share Post; the directory and reading
 pane remain free of type labels. Labels use a small monospace face and a thin
-rectangular outline. Feed now has a subtle outlined button treatment, and the
-shared footer prefixes its Beijing source-check time with Last update:.
+rectangular outline. The former reload control received a subtle outlined button
+treatment, and the shared footer prefixed its Beijing source-check time with
+Last update:.
 
 The existing 41-item archive and 35-item Tide collection are preserved. The
 27-test suite and canonical/public-feed validation passed. Browser preview
@@ -205,3 +207,36 @@ Canonical and public-feed validation passed. All 46 Python tests and 11 reader
 tests passed. The source, schemas, data, documentation, and generated reader are
 ASCII-only. Source and generated output are published together using an
 expected-head lease; the receipt is recorded only after live verification.
+
+## 2026-12-02: persistent browser-local Clean
+
+Replaced the webpage's former reload control with `Clean` in the same footer
+position and removed its dedicated data-reload action. Initial published-data
+loading remains. Source collection still uses the existing chat `feed` module.
+
+Double-click Clean hides every Tide entry in the current browser, independent of
+the selected platform or author. It keeps Stream and the current Tide/Stream mode
+unchanged. No canonical record, public item, or discovery membership is deleted
+or modified. A `localStorage` marker retains the cleaned state across reloads and
+reopening, and propagates it among tabs of the same reader. Empty Tide views are
+valid; authors with zero entries in the active mode remain hidden.
+
+The complete Last update text, relative age, and numeric timestamp stay struck
+through while Clean is active. The normal age calculation continues without
+changing the underlying source timestamp. A later chat feed releases this state
+only after loaded publication data contains a valid discovery newer than Clean's
+recorded batch. At least one real source run must be complete or partial; AI-only
+activity and an all-failed/blocked attempt do not qualify. This does not require
+or imply complete coverage of every source. A successful zero-new discovery
+releases the strikeout while Tide remains empty. Supplements, AI-only work,
+code-only publications, and publication receipts do not release Clean.
+
+The comparison uses the batch recorded by Clean, so a newer batch can qualify
+after retry while the cleaned batch's own retries cannot. Once released by a
+valid later discovery, a subsequent failed attempt does not restore the strikeout.
+The selected Tide/Stream mode is retained when published data loads. Reopening or
+reloading the page loads the latest publication; no extra fetch control remains.
+
+The reader contract and data-model documentation distinguish this local display
+state from durable collection evidence. Historical mentions above identify the
+former reload control so they cannot be mistaken for the current interaction.
