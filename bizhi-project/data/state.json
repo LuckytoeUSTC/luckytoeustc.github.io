@@ -582,6 +582,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 3
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 4
         }
       ],
       "edited_at": null,
@@ -875,6 +887,17 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 4
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 5
         }
       ],
       "edited_at": null,
@@ -1402,6 +1425,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 3
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 4
         }
       ],
       "edited_at": null,
@@ -1893,6 +1929,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 3
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 4
         }
       ],
       "edited_at": null,
@@ -2066,6 +2114,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 3
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 4
         }
       ],
       "edited_at": null,
@@ -2540,6 +2600,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 3
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "comments": "partial",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 4
         }
       ],
       "edited_at": null,
@@ -2665,6 +2737,18 @@
             "video": "ready"
           },
           "id": "publication-5e4146704aa41a6935e9",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
@@ -2841,6 +2925,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -3005,6 +3102,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -3304,6 +3414,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 3
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "partial",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 4
         }
       ],
       "edited_at": null,
@@ -3492,6 +3615,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 3
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 4
         }
       ],
       "edited_at": null,
@@ -3673,6 +3809,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -3848,6 +3997,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -4012,6 +4174,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -4224,6 +4399,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "partial",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -4397,6 +4585,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -4593,6 +4794,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -4766,6 +4980,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -4930,6 +5157,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -5108,6 +5348,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 1
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "comments": "ready",
+            "metadata": "ready",
+            "video": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
         }
       ],
       "edited_at": null,
@@ -5244,6 +5496,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": "2026-11-20T19:36:27+00:00",
@@ -5373,6 +5637,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -5507,6 +5783,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": "2026-11-22T13:40:25+00:00",
@@ -5645,6 +5933,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": "2026-11-25T16:41:35+00:00",
@@ -5790,6 +6090,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": "2026-11-22T15:58:43+00:00",
@@ -5947,6 +6260,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": "2026-11-23T09:49:15+00:00",
@@ -6091,6 +6417,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": "2026-11-24T08:41:23+00:00",
@@ -6232,6 +6570,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -6406,6 +6757,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -6545,6 +6908,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": "2026-11-28T09:28:21+00:00",
@@ -6683,6 +7058,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -6801,6 +7188,18 @@
             "metadata": "ready"
           },
           "id": "publication-5e4146704aa41a6935e9",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
@@ -6944,6 +7343,17 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
         }
       ],
       "edited_at": null,
@@ -7084,6 +7494,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": "2026-11-30T10:13:36+00:00",
@@ -7226,6 +7649,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -7345,6 +7781,18 @@
             "metadata": "ready"
           },
           "id": "publication-5e4146704aa41a6935e9",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
@@ -7517,6 +7965,19 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 3
         }
       ],
       "edited_at": null,
@@ -7705,6 +8166,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 3
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 4
         }
       ],
       "edited_at": "2026-11-30T05:05:24+00:00",
@@ -7850,6 +8323,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 3
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "ai_review": "ready",
+            "body": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 4
         }
       ],
       "edited_at": "2026-11-30T08:37:19+00:00",
@@ -7969,6 +8454,18 @@
             "metadata": "ready"
           },
           "id": "publication-5e4146704aa41a6935e9",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
@@ -8143,6 +8640,18 @@
           "type": "public_site",
           "url": "https://luckytoeustc.github.io/bizhi/",
           "version": 2
+        },
+        {
+          "at": "2026-12-02T10:13:02+00:00",
+          "components": {
+            "body": "ready",
+            "images": "ready",
+            "metadata": "ready"
+          },
+          "id": "publication-0ca1d69fbd05756cdbf8",
+          "type": "public_site",
+          "url": "https://luckytoeustc.github.io/bizhi/",
+          "version": 2
         }
       ],
       "edited_at": "2026-11-27T17:50:17+00:00",
@@ -8216,6 +8725,13 @@
       "at": "2026-12-01T09:12:42+00:00",
       "feed_sha256": "5e4146704aa41a6935e98fcb15249650c4078b6d7b31238264e9b3ab76be2185",
       "id": "publication-5e4146704aa41a6935e9",
+      "item_count": 41,
+      "url": "https://luckytoeustc.github.io/bizhi/"
+    },
+    {
+      "at": "2026-12-02T10:13:02+00:00",
+      "feed_sha256": "0ca1d69fbd05756cdbf845045c5ba3735f691677f98eb5979a1c3bcb9faf2c5d",
+      "id": "publication-0ca1d69fbd05756cdbf8",
       "item_count": 41,
       "url": "https://luckytoeustc.github.io/bizhi/"
     }
@@ -8554,5 +9070,5 @@
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-12-02T07:52:53+00:00"
+  "updated_at": "2026-12-02T10:13:02+00:00"
 }
